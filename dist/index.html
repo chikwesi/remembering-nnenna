@@ -1,64 +1,14 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#111d40" />
-  <title>Remembering Nnenna | A book of love</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="grain"></div>
-  <header class="topbar">
-    <a class="brand" href="#top"><span class="brand-mark">✦</span><span>her light remains</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#story">Her story</a><a href="#tributes">Tributes</a><a href="#candle">Light a candle</a>
-    </nav>
-    <button class="outline-button" data-scroll="#tribute-form">Write in the book</button>
-  </header>
-
-  <main id="top">
-    <section class="hero section-wrap">
-      <img class="floral floral-hero" src="floral-corner.png" alt="" aria-hidden="true" />
-      <div class="hero-copy">
-        <p class="eyebrow">Memorial edition <span class="poster-number">No. 01</span></p>
-        <h1>In loving memory of <em>Nnenna.</em></h1>
-        <p class="lede">A gentle place to gather the stories, prayers, and small moments that keep her close.</p>
-        <div class="hero-actions"><button class="gold-button" data-scroll="#tribute-form">Share a memory</button><a class="text-button" href="#story">Turn the page <span>↓</span></a></div>
-        <p class="date-line">7 November 2026 <span>·</span> 61 years of light</p>
-        <div class="poster-footer"><span>Mrs Nnenna Ugwuji Akani Uwa</span><span>née Nina Alic​hi</span></div>
-      </div>
-      <div class="portrait-card">
-        <div class="portrait-frame"><img src="memorial-card.png" alt="Mrs Nnenna Ugwuji Akani Uwa" /></div>
-        <div class="portrait-caption"><span>Mrs Nnenna Ugwuji Akani Uwa</span><span>née Nina Alic​hi</span></div>
-      </div>
-    </section>
-
-    <section class="chapter section-wrap" id="story">
-      <img class="floral floral-story" src="floral-corner.png" alt="" aria-hidden="true" />
-      <div class="chapter-label"><span>01</span><span>Her story</span></div>
-      <div class="chapter-grid"><div><h2>A life that made room for everyone.</h2></div><div class="story-copy"><p>She was daughter, sister, wife, mother, aunty — and, to so many, the person who made a room feel warmer simply by entering it.</p><p>This book is for the details that matter: the laugh we can still hear, the advice that arrives at the right time, the kindness that became part of who we are.</p><p class="pull-quote">“May her soul rest in peace, and may the love she gave keep finding its way through us.”</p></div></div>
-    </section>
-
-    <section class="candle-section section-wrap" id="candle">
-      <div class="candle-glow"></div><div class="candle-copy"><p class="eyebrow">A small gesture, held together</p><h2>Light a candle<br /><em>for her memory.</em></h2><p>Each flame is a quiet hello. Add yours to the page and see the glow grow.</p><button class="gold-button" id="candle-button">Light a candle <span>✦</span></button><p class="candle-count"><strong id="candle-count">128</strong> candles are glowing in her memory</p></div>
-      <div class="candle-visual" role="img" aria-label="A softly flickering remembrance candle"><div class="halo"></div><div class="candle fallback-candle"><div class="flame"><i></i></div><div class="wick"></div><div class="wax"><span>✦</span></div></div><div class="candle-shadow"></div></div>
-    </section>
-
-    <section class="tributes section-wrap" id="tributes">
-      <img class="floral floral-tribute" src="floral-corner.png" alt="" aria-hidden="true" />
-      <div class="section-heading"><div><p class="eyebrow">From the book</p><h2>Words left with love</h2></div><div class="chapter-label"><span>02</span><span>Tributes</span></div></div>
-      <div class="tribute-grid" id="tribute-list"></div>
-      <div class="center-action"><button class="outline-button" id="load-more">Read more tributes</button></div>
-    </section>
-
-    <section class="write-section section-wrap" id="tribute-form">
-      <div class="form-intro"><p class="eyebrow">Leave a page in her book</p><h2>Tell us how you remember her.</h2><p>Every tribute is read by the family before it appears here. Thank you for helping us keep this a kind, considered space.</p></div>
-      <form id="tribute-form-element" class="tribute-form"><label>Your name<input name="name" required placeholder="How should we sign your page?" /></label><label>Your relationship <input name="relationship" placeholder="Daughter, friend, neighbour…" /></label><label>Your memory<textarea name="message" required rows="5" placeholder="Write a memory, a prayer, or a few words of love…"></textarea></label><div class="form-footer"><span class="form-note">Your tribute will be reviewed before publishing.</span><button class="gold-button" type="submit">Submit tribute</button></div><p class="success-message" id="form-status" role="status"></p></form>
-    </section>
-  </main>
-
-  <footer class="footer section-wrap"><span>Made with love for the Al​ichi family</span><span>Her light remains · 2026</span></footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101010" />
+    <meta name="description" content="A living book of remembrance for Mrs Nnenna Ugwuji Akani Uwa." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co; script-src 'self' https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'" />
+    <title>Remembering Nnenna | A book of love</title>
+    <script type="module" crossorigin src="/assets/index-WzL6dSS4.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DexNzdsZ.css">
+  </head>
+  <body><div id="app"></div></body>
 </html>
