@@ -19,6 +19,7 @@
 
   <main id="top">
     <section class="hero section-wrap">
+      <img class="floral floral-hero" src="floral-corner.png" alt="" aria-hidden="true" />
       <div class="hero-copy">
         <p class="eyebrow">Memorial edition <span class="poster-number">No. 01</span></p>
         <h1>In loving memory of <em>Nnenna.</em></h1>
@@ -34,16 +35,18 @@
     </section>
 
     <section class="chapter section-wrap" id="story">
+      <img class="floral floral-story" src="floral-corner.png" alt="" aria-hidden="true" />
       <div class="chapter-label"><span>01</span><span>Her story</span></div>
       <div class="chapter-grid"><div><h2>A life that made room for everyone.</h2></div><div class="story-copy"><p>She was daughter, sister, wife, mother, aunty — and, to so many, the person who made a room feel warmer simply by entering it.</p><p>This book is for the details that matter: the laugh we can still hear, the advice that arrives at the right time, the kindness that became part of who we are.</p><p class="pull-quote">“May her soul rest in peace, and may the love she gave keep finding its way through us.”</p></div></div>
     </section>
 
     <section class="candle-section section-wrap" id="candle">
       <div class="candle-glow"></div><div class="candle-copy"><p class="eyebrow">A small gesture, held together</p><h2>Light a candle<br /><em>for her memory.</em></h2><p>Each flame is a quiet hello. Add yours to the page and see the glow grow.</p><button class="gold-button" id="candle-button">Light a candle <span>✦</span></button><p class="candle-count"><strong id="candle-count">128</strong> candles are glowing in her memory</p></div>
-      <div class="candle-visual" aria-hidden="true"><div class="halo"></div><div class="candle"><div class="flame"></div><div class="wick"></div><div class="wax"><span>✦</span></div></div><div class="candle-shadow"></div></div>
+      <div class="candle-visual" aria-hidden="true"><div class="halo"></div><model-viewer class="candle-model" src="candle-cluster.glb" alt="A cluster of glowing remembrance candles" camera-controls auto-rotate rotation-per-second="12deg" interaction-prompt="none" shadow-intensity="1.2" exposure="1.15"></model-viewer><div class="candle fallback-candle"><div class="flame"><i></i></div><div class="wick"></div><div class="wax"><span>✦</span></div></div><div class="candle-shadow"></div></div>
     </section>
 
     <section class="tributes section-wrap" id="tributes">
+      <img class="floral floral-tribute" src="floral-corner.png" alt="" aria-hidden="true" />
       <div class="section-heading"><div><p class="eyebrow">From the book</p><h2>Words left with love</h2></div><div class="chapter-label"><span>02</span><span>Tributes</span></div></div>
       <div class="tribute-grid" id="tribute-list"></div>
       <div class="center-action"><button class="outline-button" id="load-more">Read more tributes</button></div>
@@ -56,6 +59,6 @@
   </main>
 
   <footer class="footer section-wrap"><span>Made with love for the Al​ichi family</span><span>Her light remains · 2026</span></footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
 </body>
 </html>
