@@ -1,3 +1,5 @@
+import { tributeId } from '../lib/tributes.js';
+
 export function TributeCard({ tribute }) {
   return (
     <article className="tribute-card">
@@ -11,6 +13,9 @@ export function TributeCard({ tribute }) {
           year: 'numeric',
         }).format(new Date(tribute.created_at))}
       </div>
+      <a className="tribute-read" href={`#read/${tributeId(tribute)}`}>
+        Read this tribute
+      </a>
     </article>
   );
 }

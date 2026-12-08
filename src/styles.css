@@ -1121,6 +1121,247 @@ body {
     animation: none;
   }
 }
+
+/* A quiet full-page tribute reader. Each page remains readable without animation support. */
+.tribute-read {
+  display: inline-block;
+  margin-top: 18px;
+  color: #8c531f;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.center-action {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.center-action .outline-button {
+  text-decoration: none;
+}
+.reader {
+  background: #242322;
+  color: #1b1a18;
+  min-height: 100vh;
+}
+.reader-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px clamp(20px, 4vw, 60px);
+  background: #191919;
+  color: #ede6d9;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.reader-top a,
+.reader-controls a {
+  color: inherit;
+  text-decoration: none;
+}
+.reader-pages {
+  max-width: 920px;
+  margin: auto;
+  padding: 30px 18px 80px;
+}
+.reader-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  perspective: 1400px;
+  scroll-margin-top: 56px;
+}
+.reader-paper {
+  width: min(100%, 720px);
+  min-height: min(76vh, 680px);
+  background: #f6f0e4;
+  color: #25231f;
+  box-shadow:
+    14px 16px 0 #d6cbb9,
+    23px 27px 50px #0007;
+  position: relative;
+  transform-origin: left center;
+}
+.reader-paper:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 25px;
+  background: linear-gradient(90deg, #b8aa94, #f6f0e4);
+  opacity: 0.6;
+}
+.reader-inner {
+  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(35px, 7vw, 85px);
+}
+.reader-kicker,
+.reader-bottom {
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  font-size: 11px;
+  color: #986629;
+}
+.reader-rule {
+  height: 1px;
+  background: #bfae93;
+  margin: 28px 0 auto;
+}
+.reader blockquote {
+  font:
+    clamp(25px, 3.6vw, 43px)/1.43 'Playfair Display',
+    Georgia,
+    serif;
+  margin: 45px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reader-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 19px;
+}
+.reader-signature span {
+  font:
+    13px 'DM Sans',
+    sans-serif;
+  color: #777;
+}
+.reader-bottom {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #bfae93;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.reader-turn {
+  position: absolute;
+  right: 12%;
+  bottom: 8%;
+  width: 55px;
+  height: 55px;
+  border-right: 1px solid #bdad94;
+  border-bottom: 1px solid #bdad94;
+  opacity: 0.3;
+}
+.reader-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 920px;
+  margin: auto;
+  padding: 0 20px 35px;
+  color: #efe7d8;
+  font-size: 13px;
+}
+.reader-controls span {
+  color: #b4a89a;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reader-paper {
+      animation: reader-page-turn linear both;
+      animation-timeline: view();
+      animation-range: cover 42% cover 95%;
+    }
+    @keyframes reader-page-turn {
+      from {
+        transform: rotateY(0deg) translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: rotateY(-32deg) translateX(-3%);
+        opacity: 0.72;
+      }
+    }
+  }
+}
+.tribute-preview {
+  border: 1px solid #bcae98;
+  background: #f8f2e7;
+  color: #25231f;
+  width: min(92vw, 610px);
+  max-height: 88vh;
+  padding: clamp(25px, 5vw, 50px);
+  box-shadow: 0 24px 90px #0008;
+}
+.tribute-preview::backdrop {
+  background: #151515b8;
+  backdrop-filter: blur(4px);
+}
+.tribute-preview h3 {
+  font:
+    clamp(30px, 4vw, 48px)/1.1 'Playfair Display',
+    Georgia,
+    serif;
+  margin: 0 0 15px;
+}
+.preview-copy {
+  font-size: 15px;
+  color: #625d56;
+}
+.tribute-preview blockquote {
+  font:
+    22px/1.55 'Playfair Display',
+    Georgia,
+    serif;
+  border-left: 2px solid #bb7a36;
+  padding-left: 20px;
+  margin: 30px 0 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 35vh;
+  overflow: auto;
+}
+.preview-signature {
+  font-size: 14px;
+  color: #766b5e;
+}
+.preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+.preview-actions button {
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .reader-top span:last-child,
+  .reader-controls span {
+    display: none;
+  }
+  .reader-pages {
+    padding: 0 14px 50px;
+  }
+  .reader-page {
+    min-height: 85vh;
+  }
+  .reader-paper {
+    min-height: 70vh;
+  }
+  .reader-inner {
+    padding: 35px;
+  }
+  .reader blockquote {
+    font-size: 25px;
+  }
+  .reader-controls {
+    padding-bottom: 25px;
+  }
+}
 .candle-action {
   position: absolute;
   left: 0;
