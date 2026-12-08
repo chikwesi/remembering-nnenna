@@ -1386,13 +1386,13 @@ body {
 }
 .book-stage {
   width: min(96vw, 1000px);
-  height: min(70vh, 680px);
-  min-height: 420px;
+  height: clamp(420px, calc(100svh - 460px), 600px);
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   touch-action: pan-y;
+  overflow: hidden;
 }
 .book-host {
   width: 100%;
@@ -1418,8 +1418,9 @@ body {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: clamp(25px, 4vw, 60px);
+  padding: clamp(22px, 3vw, 48px);
   overflow: auto;
+  overscroll-behavior-y: contain;
   overflow-wrap: anywhere;
 }
 .book-kicker,
@@ -1436,7 +1437,7 @@ body {
 }
 .book-page blockquote {
   font:
-    clamp(19px, 2.2vw, 29px)/1.48 'Playfair Display',
+    clamp(18px, min(2.2vw, 2.5svh), 29px)/1.42 'Playfair Display',
     Georgia,
     serif;
   white-space: pre-wrap;
@@ -1520,11 +1521,10 @@ body {
 }
 @media (max-width: 700px) {
   .book-stage {
-    height: min(68vh, 620px);
-    min-height: 410px;
+    height: clamp(380px, calc(100svh - 450px), 560px);
   }
   .book-intro {
-    padding-top: 28px;
+    padding-top: 18px;
   }
   .book-controls span {
     text-align: center;
@@ -1535,6 +1535,11 @@ body {
   .book-page-content {
     padding: 26px;
   }
+}
+
+html.book-mode {
+  scroll-behavior: auto;
+  overflow-anchor: none;
 }
 
 /* The reader offers separate page-turn and ordinary scroll layouts. */

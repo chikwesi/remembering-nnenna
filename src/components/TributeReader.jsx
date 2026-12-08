@@ -64,6 +64,7 @@ export function TributeReader({ tributes, initialId }) {
   useEffect(() => {
     if (layout !== 'book' || !hostRef.current || !tributes.length) return;
     const host = hostRef.current;
+    const stage = host.parentElement;
     const startPage = Math.max(
       0,
       tributes.findIndex((tribute) => tributeId(tribute) === decodeURIComponent(initialId || '')),
@@ -88,11 +89,44 @@ export function TributeReader({ tributes, initialId }) {
     const pages = tributes.map((tribute, index) => makePage(tribute, index, tributes.length));
     if (pages.length % 2) pages.push(makeClosingPage());
     engine.loadFromHTML(pages);
+    let touchStart = null;
+    const onTouchStart = (event) => {
+      if (event.touches.length === 1) {
+        const touch = event.touches[0];
+        touchStart = { x: touch.clientX, y: touch.clientY, at: Date.now() };
+      }
+      event.stopPropagation();
+    };
+    const onTouchMove = (event) => event.stopPropagation();
+    const onTouchEnd = (event) => {
+      event.stopPropagation();
+      const touch = event.changedTouches[0];
+      if (!touch || !touchStart) return;
+      const moved = Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y);
+      const isTap = moved < 12 && Date.now() - touchStart.at < 500;
+      touchStart = null;
+      if (!isTap) return;
+      const bounds = stage.getBoundingClientRect();
+      const edge = Math.min(80, Math.max(44, bounds.width * 0.15));
+      if (touch.clientX < bounds.left + edge) {
+        event.preventDefault();
+        engine.flipPrev();
+      } else if (touch.clientX > bounds.right - edge) {
+        event.preventDefault();
+        engine.flipNext();
+      }
+    };
+    stage.addEventListener('touchstart', onTouchStart, { capture: true, passive: true });
+    stage.addEventListener('touchmove', onTouchMove, { capture: true, passive: true });
+    stage.addEventListener('touchend', onTouchEnd, { capture: true, passive: false });
     flip.current = engine;
     setPage(startPage);
     setMode(engine.getOrientation());
     setReady(true);
     return () => {
+      stage.removeEventListener('touchstart', onTouchStart, true);
+      stage.removeEventListener('touchmove', onTouchMove, true);
+      stage.removeEventListener('touchend', onTouchEnd, true);
       flip.current = null;
       try {
         engine.destroy();
@@ -101,6 +135,11 @@ export function TributeReader({ tributes, initialId }) {
       }
     };
   }, [tributes, initialId, reduceMotion, layout]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('book-mode', layout === 'book');
+    return () => document.documentElement.classList.remove('book-mode');
+  }, [layout]);
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -118,7 +157,7 @@ export function TributeReader({ tributes, initialId }) {
   }, [layout]);
 
   return (
-    <main className="reader" id="reader">
+    <main className={`reader reader--${layout}`} id="reader">
       <header className="reader-top">
         <a href="#tributes" className="reader-back">
           Close the book
