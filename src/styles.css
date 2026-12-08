@@ -1386,3 +1386,186 @@ body {
   opacity: 0;
   pointer-events: none;
 }
+/* The interactive book uses StPageFlip for actual turning geometry and shadows. */
+.reader {
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 30%, #514a43, #272421 75%);
+  color: #f4eee4;
+}
+.reader-top {
+  position: relative;
+  background: transparent;
+  border-bottom: 1px solid #ffffff35;
+}
+.book-intro {
+  text-align: center;
+  padding: 40px 20px 14px;
+}
+.book-intro .eyebrow {
+  color: #e2ad6b;
+  margin-bottom: 10px;
+}
+.book-intro h1 {
+  font:
+    400 clamp(35px, 5vw, 62px)/1.05 'Playfair Display',
+    Georgia,
+    serif;
+  margin: 0;
+}
+.book-intro > p:last-child {
+  color: #d1c8bb;
+  font-size: 14px;
+  margin: 15px 0 0;
+}
+.book-stage {
+  width: min(96vw, 1000px);
+  height: min(70vh, 680px);
+  min-height: 420px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+}
+.book-host {
+  width: 100%;
+  height: 100%;
+}
+.book-page {
+  background: #f7f0e4;
+  color: #28221c;
+  overflow: hidden;
+  box-shadow:
+    inset 13px 0 22px #a58f7640,
+    inset -8px 0 20px #ffffff70;
+}
+.book-page:before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border: 1px solid #b39c7a80;
+  pointer-events: none;
+}
+.book-page-content {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(25px, 4vw, 60px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.book-kicker,
+.book-page-footer {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #9b662e;
+  font-size: 11px;
+}
+.book-kicker {
+  border-bottom: 1px solid #c6b69e;
+  padding-bottom: 18px;
+  margin: 0;
+}
+.book-page blockquote {
+  font:
+    clamp(19px, 2.2vw, 29px)/1.48 'Playfair Display',
+    Georgia,
+    serif;
+  white-space: pre-wrap;
+  margin: auto 0 28px;
+}
+.book-signature {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.book-signature strong {
+  font:
+    20px 'Playfair Display',
+    Georgia,
+    serif;
+}
+.book-signature span {
+  font-size: 13px;
+  color: #746b62;
+}
+.book-page-footer {
+  border-top: 1px solid #c6b69e;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 26px;
+  padding-top: 13px;
+}
+.book-closing-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.book-closing-page p {
+  color: #9b662e;
+  font:
+    italic 34px 'Playfair Display',
+    Georgia,
+    serif;
+  padding: 32px;
+}
+.book-controls {
+  position: relative;
+  z-index: 3;
+  max-width: 900px;
+  margin: 8px auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  color: #f4eee4;
+  font-size: 13px;
+}
+.book-controls button {
+  background: #d7792f;
+  border: 0;
+  color: #17130f;
+  padding: 12px 18px;
+  font:
+    600 12px 'DM Sans',
+    sans-serif;
+  cursor: pointer;
+}
+.book-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.book-exit {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  padding: 18px 20px 40px;
+}
+.book-exit a {
+  color: #e7c99e;
+  text-underline-offset: 4px;
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .book-stage {
+    height: min(68vh, 620px);
+    min-height: 410px;
+  }
+  .book-intro {
+    padding-top: 28px;
+  }
+  .book-controls span {
+    text-align: center;
+  }
+  .book-controls button {
+    padding: 10px;
+  }
+  .book-page-content {
+    padding: 26px;
+  }
+}

@@ -31,14 +31,8 @@ export function App() {
       });
   }, []);
 
-  useEffect(() => {
-    if (!hash.startsWith('#read/')) return;
-    requestAnimationFrame(() =>
-      document.getElementById(`page-${decodeURIComponent(hash.slice(6))}`)?.scrollIntoView(),
-    );
-  }, [hash, tributes]);
-
-  if (hash.startsWith('#read/')) return <TributeReader tributes={tributes} />;
+  if (hash.startsWith('#read/'))
+    return <TributeReader tributes={tributes} initialId={hash.slice(6)} />;
 
   return (
     <>
