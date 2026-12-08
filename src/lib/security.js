@@ -3,7 +3,11 @@ const MAX_RELATIONSHIP = 80;
 const MAX_MESSAGE = 1200;
 
 export function cleanText(value, maxLength) {
-  return String(value ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
+  return String(value ?? '')
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
 }
 
 export function validateTribute(values) {
