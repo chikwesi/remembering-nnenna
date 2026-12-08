@@ -47,9 +47,9 @@ function makeClosingPage() {
 export function TributeReader({ tributes, initialId }) {
   const hostRef = useRef(null);
   const flip = useRef(null);
-  const wheelAt = useRef(0);
   const [page, setPage] = useState(0);
   const [mode, setMode] = useState('landscape');
+  const [layout, setLayout] = useState('book');
   const [ready, setReady] = useState(false);
   const reduceMotion =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,7 +62,7 @@ export function TributeReader({ tributes, initialId }) {
   }
 
   useEffect(() => {
-    if (!hostRef.current || !tributes.length) return;
+    if (layout !== 'book' || !hostRef.current || !tributes.length) return;
     const host = hostRef.current;
     const startPage = Math.max(
       0,
@@ -78,7 +78,7 @@ export function TributeReader({ tributes, initialId }) {
       maxHeight: 640,
       maxShadowOpacity: 0.45,
       showCover: false,
-      mobileScrollSupport: false,
+      mobileScrollSupport: true,
       usePortrait: true,
       flippingTime: reduceMotion ? 1 : 850,
       startPage,
@@ -100,29 +100,22 @@ export function TributeReader({ tributes, initialId }) {
         host.replaceChildren();
       }
     };
-  }, [tributes, initialId, reduceMotion]);
+  }, [tributes, initialId, reduceMotion, layout]);
 
   useEffect(() => {
     const handleKey = (event) => {
-      if (event.key === 'ArrowRight') {
+      if (layout === 'book' && event.key === 'ArrowRight') {
         event.preventDefault();
         turnPage('next');
       }
-      if (event.key === 'ArrowLeft') {
+      if (layout === 'book' && event.key === 'ArrowLeft') {
         event.preventDefault();
         turnPage('prev');
       }
     };
     addEventListener('keydown', handleKey);
     return () => removeEventListener('keydown', handleKey);
-  }, []);
-
-  function turnWithWheel(event) {
-    if (Math.abs(event.deltaY) < 12 || Date.now() - wheelAt.current < 950) return;
-    wheelAt.current = Date.now();
-    if (event.deltaY > 0) turnPage('next');
-    else turnPage('prev');
-  }
+  }, [layout]);
 
   return (
     <main className="reader" id="reader">
@@ -136,31 +129,75 @@ export function TributeReader({ tributes, initialId }) {
       <div className="book-intro">
         <p className="eyebrow">Words left with love</p>
         <h1>Her story lives in ours.</h1>
-        <p>Turn a page, swipe, or scroll to read each tribute.</p>
+        <p>
+          {layout === 'book'
+            ? 'Use the page controls or tap a page edge to turn.'
+            : 'Scroll to read every tribute in one continuous view.'}
+        </p>
+      </div>
+      <div className="reader-layout-switch" role="group" aria-label="Reading layout">
+        <button type="button" aria-pressed={layout === 'book'} onClick={() => setLayout('book')}>
+          Book view
+        </button>
+        <button
+          type="button"
+          aria-pressed={layout === 'continuous'}
+          onClick={() => setLayout('continuous')}
+        >
+          Continuous scroll
+        </button>
       </div>
       {tributes.length ? (
-        <div className="book-stage" onWheel={turnWithWheel} aria-label="Tribute book">
-          <div className="book-host" ref={hostRef} />
-        </div>
+        layout === 'book' ? (
+          <>
+            <div className="book-stage" aria-label="Tribute book">
+              <div className="book-host" ref={hostRef} />
+            </div>
+            <nav className="book-controls" aria-label="Book navigation">
+              <button
+                type="button"
+                onClick={() => turnPage('prev')}
+                disabled={!ready || page === 0}
+              >
+                Previous page
+              </button>
+              <span aria-live="polite">
+                Page {Math.min(page + 1, tributes.length)} of {tributes.length} ·{' '}
+                {mode === 'portrait' ? 'Single page' : 'Two page spread'}
+              </span>
+              <button
+                type="button"
+                onClick={() => turnPage('next')}
+                disabled={!ready || page >= tributes.length - (mode === 'portrait' ? 1 : 2)}
+              >
+                Next page
+              </button>
+            </nav>
+          </>
+        ) : (
+          <div className="continuous-tributes" aria-label="All tributes">
+            {tributes.map((tribute, index) => (
+              <article className="continuous-tribute" key={tributeId(tribute)}>
+                <p className="book-kicker">In loving memory of Nnenna</p>
+                <blockquote>{tribute.message}</blockquote>
+                <div className="book-signature">
+                  <strong>{tribute.name}</strong>
+                  <span>{tribute.relationship || 'In remembrance'}</span>
+                </div>
+                <div className="book-page-footer">
+                  <span>Her light remains</span>
+                  <span>
+                    {String(index + 1).padStart(2, '0')} /{' '}
+                    {String(tributes.length).padStart(2, '0')}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        )
       ) : (
         <p className="book-empty">The first pages are waiting to be written.</p>
       )}
-      <nav className="book-controls" aria-label="Book navigation">
-        <button type="button" onClick={() => turnPage('prev')} disabled={!ready || page === 0}>
-          Previous page
-        </button>
-        <span aria-live="polite">
-          Page {Math.min(page + 1, tributes.length)} of {tributes.length} ·{' '}
-          {mode === 'portrait' ? 'Single page' : 'Two page spread'}
-        </span>
-        <button
-          type="button"
-          onClick={() => turnPage('next')}
-          disabled={!ready || page >= tributes.length - (mode === 'portrait' ? 1 : 2)}
-        >
-          Next page
-        </button>
-      </nav>
       <div className="book-exit">
         <a href="#tributes">Back to tributes</a>
         <a href="#tribute-form">Write a tribute</a>
