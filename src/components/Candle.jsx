@@ -1,4 +1,4 @@
-export function Candle({ count, displayLimit, onLight, lit, pending, shared, error, atLimit }) {
+export function Candle({ count, displayLimit, onLight, lit, pending, shared, error }) {
   return (
     <div className="candle-visual">
       <div className="halo" aria-hidden="true" />
@@ -17,20 +17,8 @@ export function Candle({ count, displayLimit, onLight, lit, pending, shared, err
       </div>
       <div className="candle-shadow" aria-hidden="true" />
       <div className="candle-action">
-        <button
-          className="gold-button"
-          type="button"
-          onClick={onLight}
-          disabled={lit || pending || atLimit}
-        >
-          {pending
-            ? 'Lighting…'
-            : atLimit
-              ? 'All candles are lit'
-              : lit
-                ? 'Candle lit'
-                : 'Light a candle'}{' '}
-          <span>✦</span>
+        <button className="gold-button" type="button" onClick={onLight} disabled={lit || pending}>
+          {pending ? 'Lighting…' : lit ? 'Candle lit' : 'Light a candle'} <span>✦</span>
         </button>
         <p className="candle-count" aria-live="polite">
           <strong>{count ?? '—'}</strong>{' '}

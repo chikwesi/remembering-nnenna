@@ -10,6 +10,7 @@ export function Header() {
         <a href="#service">Service details</a>
         <a href="#tributes">Tributes</a>
         <a href="#candle">Candle room</a>
+        <a href="#gallery">Photographs</a>
       </nav>
       <a className="outline-button" href="#tribute-form">
         Write in the book

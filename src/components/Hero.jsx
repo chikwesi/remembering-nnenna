@@ -1,6 +1,13 @@
+import { AmbientCandles } from './AmbientCandles.jsx';
+
+const shareText = encodeURIComponent(
+  "Please visit Nnenna's memorial page, read a tribute, and light a candle in her memory:",
+);
+
 export function Hero() {
   return (
     <section className="hero section-wrap">
+      <AmbientCandles className="hero-ambient-candles" />
       <img className="floral floral-hero" src="/floral-corner.png" alt="" aria-hidden="true" />
       <div className="hero-copy">
         <p className="eyebrow">
@@ -18,6 +25,14 @@ export function Hero() {
           </a>
           <a className="text-button" href="#story">
             Turn the page <span>↓</span>
+          </a>
+          <a
+            className="text-button whatsapp-link"
+            href={`https://wa.me/?text=${shareText}%20${encodeURIComponent(window.location.origin)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Share on WhatsApp
           </a>
         </div>
         <p className="date-line">

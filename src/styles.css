@@ -1872,6 +1872,97 @@ html.book-mode {
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+.ambient-candles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-ambient-candles {
+  z-index: 0;
+  opacity: 0.62;
+}
+.candle-ambient-candles {
+  z-index: 0;
+  opacity: 0.48;
+}
+.ambient-flame {
+  position: absolute;
+  left: calc(5% + (var(--flame-index) * 4.1%));
+  bottom: calc(8% + ((var(--flame-index) % 5) * 9%));
+  width: 8px;
+  height: 18px;
+  border-radius: 70% 30% 65% 35%;
+  background: linear-gradient(135deg, #fff8bd 5%, #f0b84a 52%, #b75b2a 100%);
+  box-shadow: 0 0 14px 5px rgb(240 184 74 / 28%);
+  transform: rotate(-8deg);
+  animation: lantern-drift 3.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--flame-index) * -0.22s);
+}
+@keyframes lantern-drift {
+  from {
+    translate: -2px 4px;
+    scale: 0.82 1;
+    opacity: 0.52;
+  }
+  to {
+    translate: 4px -12px;
+    scale: 1 1.16;
+    opacity: 1;
+  }
+}
+.photo-page {
+  min-height: calc(100svh - 160px);
+  padding-top: clamp(48px, 8vw, 100px);
+  padding-bottom: 60px;
+}
+.photo-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.6fr);
+  gap: 24px 10vw;
+  align-items: end;
+  margin: 36px 0;
+}
+.photo-heading h2 {
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(42px, 7vw, 92px);
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+}
+.photo-heading p:last-child {
+  max-width: 30ch;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.photo-frame-button {
+  display: block;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: zoom-in;
+}
+.photo-frame-button img {
+  display: block;
+  width: 100%;
+  max-height: 70svh;
+  object-fit: contain;
+}
+.photo-frame-button span {
+  display: block;
+  padding: 16px 8px 4px;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+@media (max-width: 720px) {
+  .photo-heading {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 720px) {
   .service-heading,
   .service-grid {

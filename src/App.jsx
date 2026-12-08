@@ -9,6 +9,7 @@ import { ServiceDetails } from './components/ServiceDetails.jsx';
 import { CandleSection } from './components/CandleSection.jsx';
 import { Tributes } from './components/Tributes.jsx';
 import { TributeForm } from './components/TributeForm.jsx';
+import { PhotoPage } from './components/PhotoPage.jsx';
 
 function CandlePage() {
   return (
@@ -50,6 +51,16 @@ export function App() {
   if (hash.startsWith('#read/'))
     return <TributeReader tributes={tributes} initialId={hash.slice(6)} />;
   if (hash === '#candle') return <CandlePage />;
+  if (hash === '#gallery')
+    return (
+      <>
+        <div className="grain" />
+        <Header />
+        <main id="top" className="dedicated-page">
+          <PhotoPage />
+        </main>
+      </>
+    );
 
   return (
     <>

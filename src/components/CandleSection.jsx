@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { supabase } from '../lib/supabase.js';
 import { Candle } from './Candle.jsx';
+import { AmbientCandles } from './AmbientCandles.jsx';
 
 const LIT_KEY = 'nnenna-candle-lit';
-const MAX_CANDLES = 100;
-const DISPLAY_LIMIT = MAX_CANDLES;
+const DISPLAY_LIMIT = 24;
 
 function wasLitHere() {
   try {
@@ -44,10 +44,6 @@ export function CandleSection() {
 
   async function lightCandle() {
     if (lit || pending) return;
-    if ((count ?? 0) >= MAX_CANDLES) {
-      setError(`The ${MAX_CANDLES} candle places have all been filled.`);
-      return;
-    }
     setPending(true);
     setError('');
     if (supabase) {
@@ -61,6 +57,7 @@ export function CandleSection() {
         .from('candles')
         .select('*', { count: 'exact', head: true });
       setCount((current) => total ?? (current ?? 0) + 1);
+      window.dispatchEvent(new CustomEvent('nnenna:candle-lit'));
     } else {
       setCount(1);
     }
@@ -74,6 +71,7 @@ export function CandleSection() {
   }
   return (
     <section className="candle-section section-wrap" id="candle">
+      <AmbientCandles className="candle-ambient-candles" />
       <div className="candle-copy">
         <p className="eyebrow">A small gesture, held together</p>
         <h2>
@@ -96,7 +94,6 @@ export function CandleSection() {
         pending={pending}
         shared={Boolean(supabase)}
         error={error}
-        atLimit={(count ?? 0) >= MAX_CANDLES}
       />
     </section>
   );
