@@ -22,3 +22,24 @@ create policy "Anyone can light a candle" on public.candles for insert with chec
 create policy "Anyone can count candles" on public.candles for select using (true);
 grant select, insert on table public.tributes to anon;
 grant select, insert on table public.candles to anon;
+
+create or replace function public.enforce_candle_limit()
+returns trigger
+language plpgsql
+as $$
+declare
+  candle_total integer;
+begin
+  perform pg_advisory_xact_lock(83421001);
+  select count(*) into candle_total from public.candles;
+  if candle_total >= 100 then
+    raise exception 'The memorial candle limit has been reached.' using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists enforce_candle_limit on public.candles;
+create trigger enforce_candle_limit
+before insert on public.candles
+for each row execute function public.enforce_candle_limit();

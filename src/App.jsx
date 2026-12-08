@@ -10,6 +10,21 @@ import { CandleSection } from './components/CandleSection.jsx';
 import { Tributes } from './components/Tributes.jsx';
 import { TributeForm } from './components/TributeForm.jsx';
 
+function CandlePage() {
+  return (
+    <>
+      <div className="grain" />
+      <Header />
+      <main id="top" className="dedicated-page">
+        <CandleSection />
+        <a className="dedicated-back" href="#top">
+          Return to the memorial
+        </a>
+      </main>
+    </>
+  );
+}
+
 export function App() {
   const [tributes, setTributes] = useState(sampleTributes);
   const [hash, setHash] = useState(location.hash);
@@ -34,6 +49,7 @@ export function App() {
 
   if (hash.startsWith('#read/'))
     return <TributeReader tributes={tributes} initialId={hash.slice(6)} />;
+  if (hash === '#candle') return <CandlePage />;
 
   return (
     <>

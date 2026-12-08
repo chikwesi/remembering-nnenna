@@ -1853,6 +1853,25 @@ html.book-mode {
 .service-actions a {
   cursor: pointer;
 }
+
+.dedicated-page {
+  min-height: calc(100svh - 86px);
+  display: grid;
+  align-content: center;
+  gap: 24px;
+}
+.dedicated-page .candle-section {
+  min-height: calc(100svh - 150px);
+  border-top: 0;
+}
+.dedicated-back {
+  width: fit-content;
+  margin: 0 auto 40px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 @media (max-width: 720px) {
   .service-heading,
   .service-grid {

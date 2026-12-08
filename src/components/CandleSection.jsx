@@ -3,7 +3,8 @@ import { supabase } from '../lib/supabase.js';
 import { Candle } from './Candle.jsx';
 
 const LIT_KEY = 'nnenna-candle-lit';
-const DISPLAY_LIMIT = 21;
+const MAX_CANDLES = 100;
+const DISPLAY_LIMIT = MAX_CANDLES;
 
 function wasLitHere() {
   try {
@@ -43,6 +44,10 @@ export function CandleSection() {
 
   async function lightCandle() {
     if (lit || pending) return;
+    if ((count ?? 0) >= MAX_CANDLES) {
+      setError(`The ${MAX_CANDLES} candle places have all been filled.`);
+      return;
+    }
     setPending(true);
     setError('');
     if (supabase) {
@@ -91,6 +96,7 @@ export function CandleSection() {
         pending={pending}
         shared={Boolean(supabase)}
         error={error}
+        atLimit={(count ?? 0) >= MAX_CANDLES}
       />
     </section>
   );
