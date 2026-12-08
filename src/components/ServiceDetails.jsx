@@ -15,8 +15,8 @@ const service = {
   ],
 };
 
-const serviceText = encodeURIComponent(
-  'Funeral activities for Mrs Nnenna Ugwuji Akani Uwa: Friday 1 January 2027 wake keep; Saturday 2 January 2027 funeral service and interment in Abiriba.',
+const memorialShareText = encodeURIComponent(
+  "Please visit Nnenna's memorial page, read the tributes, and leave a candle or memory in her honour:",
 );
 
 export function ServiceDetails() {
@@ -84,11 +84,11 @@ export function ServiceDetails() {
         </button>
         <a
           className="text-button"
-          href={`https://wa.me/?text=${serviceText}`}
+          href={`https://wa.me/?text=${memorialShareText}%20${encodeURIComponent(window.location.origin)}`}
           target="_blank"
           rel="noreferrer"
         >
-          Send on WhatsApp
+          Share memorial on WhatsApp
         </a>
       </div>
     </section>

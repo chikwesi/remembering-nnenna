@@ -1,7 +1,7 @@
 import { AmbientCandles } from './AmbientCandles.jsx';
 
 const shareText = encodeURIComponent(
-  "Please visit Nnenna's memorial page, read a tribute, and light a candle in her memory:",
+  "Please visit Nnenna's memorial page, read the tributes, and leave a candle or memory in her honour:",
 );
 
 export function Hero() {
