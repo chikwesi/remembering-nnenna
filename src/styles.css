@@ -1992,6 +1992,51 @@ html.book-mode {
     grid-template-columns: 1fr;
   }
 }
+
+/* Unified candle frame: the SVG, glow and shadow share one visual axis. */
+.candle-visual {
+  min-height: 500px;
+  background: radial-gradient(
+    ellipse 180px 250px at 50% 42%,
+    rgb(231 133 40 / 17%),
+    transparent 72%
+  );
+}
+.candle-visual .halo {
+  width: 280px;
+  height: 360px;
+  border-radius: 45% 55% 48% 52% / 44% 42% 58% 56%;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(255 197 88 / 24%) 0 20%,
+    rgb(226 115 38 / 10%) 48%,
+    transparent 72%
+  );
+}
+.fallback-candle .flame-svg {
+  position: absolute;
+  z-index: 4;
+  top: -78px;
+  left: 43px;
+  width: 50px;
+  height: 66px;
+  overflow: visible;
+  fill: #ff9f2f;
+  filter: drop-shadow(0 0 8px rgb(255 178 58 / 90%)) drop-shadow(0 0 24px rgb(239 111 27 / 55%));
+  transform-origin: 50% 95%;
+  animation: svg-flame-flicker 1.55s ease-in-out infinite alternate;
+}
+.fallback-candle .flame-svg .flame-inner {
+  fill: #fff6c4;
+}
+@keyframes svg-flame-flicker {
+  from {
+    transform: rotate(-4deg) scale(0.94, 1.03);
+  }
+  to {
+    transform: rotate(4deg) scale(1.05, 0.96);
+  }
+}
 @media (max-width: 720px) {
   .service-heading,
   .service-grid {
