@@ -11,9 +11,11 @@
     "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"*.{js,json,html,md}\""
   },
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@supabase/supabase-js": "^2.57.0",
     "page-flip": "^2.0.7",
-    "preact": "^10.26.9"
+    "preact": "^10.26.9",
+    "three": "^0.183.2"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",
