@@ -5,6 +5,7 @@ import { TributeReader } from './components/TributeReader.jsx';
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
 import { Story } from './components/Story.jsx';
+import { ServiceDetails } from './components/ServiceDetails.jsx';
 import { CandleSection } from './components/CandleSection.jsx';
 import { Tributes } from './components/Tributes.jsx';
 import { TributeForm } from './components/TributeForm.jsx';
@@ -41,6 +42,7 @@ export function App() {
       <main id="top">
         <Hero />
         <Story />
+        <ServiceDetails />
         <CandleSection />
         <Tributes tributes={tributes} />
         <TributeForm />

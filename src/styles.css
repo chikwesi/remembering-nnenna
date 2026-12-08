@@ -1779,3 +1779,89 @@ html.book-mode {
     min-height: 500px;
   }
 }
+
+/* Service details inspired by the reference site's program block. */
+.service-section {
+  position: relative;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding-top: clamp(48px, 8vw, 96px);
+  padding-bottom: clamp(48px, 8vw, 96px);
+}
+.service-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.55fr);
+  gap: clamp(24px, 7vw, 120px);
+  align-items: end;
+  margin: 36px 0 32px;
+}
+.service-heading h2 {
+  max-width: 9ch;
+  margin: 10px 0 0;
+  font-size: clamp(42px, 7vw, 92px);
+  line-height: 0.94;
+  letter-spacing: -0.055em;
+}
+.service-heading > p {
+  max-width: 28ch;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.service-card {
+  min-height: 220px;
+  padding: clamp(24px, 4vw, 48px);
+  background: var(--paper);
+}
+.service-date {
+  margin: 0 0 34px;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.service-card h3 {
+  margin: 0 0 12px;
+  font-family: var(--display);
+  font-size: clamp(26px, 3vw, 42px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.service-card p:last-child {
+  max-width: 42ch;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+  margin-top: 28px;
+}
+.service-actions button,
+.service-actions a {
+  cursor: pointer;
+}
+@media (max-width: 720px) {
+  .service-heading,
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+  .service-heading {
+    gap: 18px;
+  }
+  .service-card {
+    min-height: 0;
+  }
+}

@@ -7,6 +7,7 @@ export function Header() {
       </a>
       <nav aria-label="Main navigation">
         <a href="#story">Her story</a>
+        <a href="#service">Service details</a>
         <a href="#tributes">Tributes</a>
         <a href="#candle">Light a candle</a>
       </nav>
