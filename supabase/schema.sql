@@ -12,7 +12,13 @@ create table if not exists public.candles (
 );
 alter table public.tributes enable row level security;
 alter table public.candles enable row level security;
+drop policy if exists "Anyone can read approved tributes" on public.tributes;
+drop policy if exists "Anyone can submit a tribute" on public.tributes;
+drop policy if exists "Anyone can light a candle" on public.candles;
+drop policy if exists "Anyone can count candles" on public.candles;
 create policy "Anyone can read approved tributes" on public.tributes for select using (approved = true);
 create policy "Anyone can submit a tribute" on public.tributes for insert with check (approved = false);
 create policy "Anyone can light a candle" on public.candles for insert with check (true);
 create policy "Anyone can count candles" on public.candles for select using (true);
+grant select, insert on table public.tributes to anon;
+grant select, insert on table public.candles to anon;
