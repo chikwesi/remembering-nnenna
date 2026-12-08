@@ -1,62 +1,20 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
-
 export function Candle({ count, displayLimit, onLight, lit, pending, shared, error }) {
-  const modelRef = useRef(null);
-  const [modelReady, setModelReady] = useState(false);
-
-  useEffect(() => {
-    const model = modelRef.current;
-    if (!model) return;
-    let active = true;
-    const onLoad = () => active && setModelReady(true);
-    model.addEventListener('load', onLoad);
-    const observer = new IntersectionObserver(
-      async ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        try {
-          await import('@google/model-viewer');
-        } catch {
-          // Keep the locally drawn candle visible if WebGL cannot load.
-        }
-      },
-      { rootMargin: '300px' },
-    );
-    observer.observe(model);
-    return () => {
-      active = false;
-      observer.disconnect();
-      model.removeEventListener('load', onLoad);
-    };
-  }, []);
-
   return (
     <div className="candle-visual">
       <div className="halo" aria-hidden="true" />
-      <model-viewer
-        ref={modelRef}
-        className={`candle-model ${modelReady ? 'is-ready' : ''}`}
-        src="/pillar-candle.glb"
-        alt="An ivory wax pillar candle with a modeled wick"
-        camera-controls
-        disable-zoom
-        camera-orbit="0deg 75deg 120%"
-        shadow-intensity="0.8"
-        exposure="1.25"
-        interaction-prompt="none"
-      />
-      {modelReady && <div className="model-flame" aria-hidden="true" />}
-      {!modelReady && (
-        <div className="candle fallback-candle" aria-hidden="true">
-          <div className="flame">
-            <i />
-          </div>
-          <div className="wick" />
-          <div className="wax">
-            <span>✦</span>
-          </div>
+      <div
+        className="candle fallback-candle"
+        role="img"
+        aria-label="A softly flickering remembrance candle"
+      >
+        <div className="flame" aria-hidden="true">
+          <i />
         </div>
-      )}
+        <div className="wick" aria-hidden="true" />
+        <div className="wax" aria-hidden="true">
+          <span>✦</span>
+        </div>
+      </div>
       <div className="candle-shadow" aria-hidden="true" />
       <div className="candle-action">
         <button className="gold-button" type="button" onClick={onLight} disabled={lit || pending}>
