@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { supabase } from '../lib/supabase.js';
 import { Candle } from './Candle.jsx';
-import { AmbientCandles } from './AmbientCandles.jsx';
+import { CanvasLightField } from './CanvasLightField.jsx';
 
 const LIT_KEY = 'nnenna-candle-lit';
 const DISPLAY_LIMIT = 24;
@@ -71,7 +71,7 @@ export function CandleSection() {
   }
   return (
     <section className="candle-section section-wrap" id="candle">
-      <AmbientCandles className="candle-ambient-candles" />
+      <CanvasLightField className="candle-light-field" />
       <div className="candle-copy">
         <p className="eyebrow">A small gesture, held together</p>
         <h2>

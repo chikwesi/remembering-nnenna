@@ -1,4 +1,4 @@
-import { AmbientCandles } from './AmbientCandles.jsx';
+import { CanvasLightField } from './CanvasLightField.jsx';
 
 const shareText = encodeURIComponent(
   "Please visit Nnenna's memorial page, read the tributes, and leave a candle or memory in her honour:",
@@ -7,7 +7,7 @@ const shareText = encodeURIComponent(
 export function Hero() {
   return (
     <section className="hero section-wrap">
-      <AmbientCandles className="hero-ambient-candles" />
+      <CanvasLightField className="hero-light-field" />
       <img className="floral floral-hero" src="/floral-corner.png" alt="" aria-hidden="true" />
       <div className="hero-copy">
         <p className="eyebrow">

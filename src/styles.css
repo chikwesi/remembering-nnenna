@@ -2037,6 +2037,29 @@ html.book-mode {
     transform: rotate(4deg) scale(1.05, 0.96);
   }
 }
+
+/* Canvas light field inspired by the reference's sparse, connected fireflies. */
+.canvas-light-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.58;
+  mix-blend-mode: multiply;
+}
+.hero-light-field {
+  opacity: 0.24;
+}
+.candle-light-field {
+  opacity: 0.52;
+}
+.hero > :not(.canvas-light-field),
+.candle-section > :not(.canvas-light-field) {
+  position: relative;
+  z-index: 1;
+}
 @media (max-width: 720px) {
   .service-heading,
   .service-grid {
