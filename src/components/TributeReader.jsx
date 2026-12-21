@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { PageFlip } from 'page-flip';
 import { tributeId } from '../lib/tributes.js';
+import { ShareActions } from './ShareActions.jsx';
 
 function makePage(tribute, index, count) {
+  const author = tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name;
   const page = document.createElement('article');
   page.className = 'book-page';
   page.dataset.density = 'soft';
-  page.setAttribute('aria-label', `Tribute ${index + 1} by ${tribute.name}`);
+  page.setAttribute('aria-label', `Tribute ${index + 1} by ${author}`);
   const content = document.createElement('div');
   content.className = 'book-page-content';
   const kicker = document.createElement('p');
@@ -17,7 +19,7 @@ function makePage(tribute, index, count) {
   const signature = document.createElement('div');
   signature.className = 'book-signature';
   const name = document.createElement('strong');
-  name.textContent = tribute.name;
+  name.textContent = author;
   const relationship = document.createElement('span');
   relationship.textContent = tribute.relationship || 'In remembrance';
   signature.append(name, relationship);
@@ -51,6 +53,19 @@ export function TributeReader({ tributes, initialId }) {
   const [mode, setMode] = useState('landscape');
   const [layout, setLayout] = useState('book');
   const [ready, setReady] = useState(false);
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLocaleLowerCase();
+  const visibleTributes = useMemo(
+    () =>
+      query
+        ? tributes.filter((tribute) =>
+            `${tribute.name || ''} ${tribute.relationship || ''} ${tribute.message || ''}`
+              .toLocaleLowerCase()
+              .includes(query),
+          )
+        : tributes,
+    [tributes, query],
+  );
   const reduceMotion =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -67,7 +82,9 @@ export function TributeReader({ tributes, initialId }) {
     const stage = host.parentElement;
     const startPage = Math.max(
       0,
-      tributes.findIndex((tribute) => tributeId(tribute) === decodeURIComponent(initialId || '')),
+      visibleTributes.findIndex(
+        (tribute) => tributeId(tribute) === decodeURIComponent(initialId || ''),
+      ),
     );
     const engine = new PageFlip(host, {
       width: 420,
@@ -86,7 +103,9 @@ export function TributeReader({ tributes, initialId }) {
     });
     engine.on('flip', ({ data }) => setPage(data));
     engine.on('changeOrientation', ({ data }) => setMode(data));
-    const pages = tributes.map((tribute, index) => makePage(tribute, index, tributes.length));
+    const pages = visibleTributes.map((tribute, index) =>
+      makePage(tribute, index, visibleTributes.length),
+    );
     if (pages.length % 2) pages.push(makeClosingPage());
     engine.loadFromHTML(pages);
     let touchStart = null;
@@ -134,7 +153,7 @@ export function TributeReader({ tributes, initialId }) {
         host.replaceChildren();
       }
     };
-  }, [tributes, initialId, reduceMotion, layout]);
+  }, [visibleTributes, initialId, reduceMotion, layout]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('book-mode', layout === 'book');
@@ -143,6 +162,11 @@ export function TributeReader({ tributes, initialId }) {
 
   useEffect(() => {
     const handleKey = (event) => {
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest('input, textarea, [contenteditable="true"]')
+      )
+        return;
       if (layout === 'book' && event.key === 'ArrowRight') {
         event.preventDefault();
         turnPage('next');
@@ -163,7 +187,7 @@ export function TributeReader({ tributes, initialId }) {
           Close the book
         </a>
         <span>The book of remembrance</span>
-        <span>{tributes.length} tributes</span>
+        <span>{visibleTributes.length} tributes</span>
       </header>
       <div className="book-intro">
         <p className="eyebrow">Words left with love</p>
@@ -186,7 +210,22 @@ export function TributeReader({ tributes, initialId }) {
           Continuous scroll
         </button>
       </div>
-      {tributes.length ? (
+      <div className="book-search">
+        <label htmlFor="tribute-search">Search approved tributes</label>
+        <input
+          id="tribute-search"
+          type="search"
+          value={search}
+          onInput={(event) => setSearch(event.currentTarget.value)}
+          placeholder="Name or words from a tribute"
+        />
+        {search && (
+          <button type="button" onClick={() => setSearch('')}>
+            Clear search
+          </button>
+        )}
+      </div>
+      {visibleTributes.length ? (
         layout === 'book' ? (
           <>
             <div className="book-stage" aria-label="Tribute book">
@@ -201,13 +240,13 @@ export function TributeReader({ tributes, initialId }) {
                 Previous page
               </button>
               <span aria-live="polite">
-                Page {Math.min(page + 1, tributes.length)} of {tributes.length} ·{' '}
+                Page {Math.min(page + 1, visibleTributes.length)} of {visibleTributes.length} ·{' '}
                 {mode === 'portrait' ? 'Single page' : 'Two page spread'}
               </span>
               <button
                 type="button"
                 onClick={() => turnPage('next')}
-                disabled={!ready || page >= tributes.length - (mode === 'portrait' ? 1 : 2)}
+                disabled={!ready || page >= visibleTributes.length - (mode === 'portrait' ? 1 : 2)}
               >
                 Next page
               </button>
@@ -215,19 +254,19 @@ export function TributeReader({ tributes, initialId }) {
           </>
         ) : (
           <div className="continuous-tributes" aria-label="All tributes">
-            {tributes.map((tribute, index) => (
+            {visibleTributes.map((tribute, index) => (
               <article className="continuous-tribute" key={tributeId(tribute)}>
                 <p className="book-kicker">In loving memory of Nnenna</p>
                 <blockquote>{tribute.message}</blockquote>
                 <div className="book-signature">
-                  <strong>{tribute.name}</strong>
+                  <strong>{tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name}</strong>
                   <span>{tribute.relationship || 'In remembrance'}</span>
                 </div>
                 <div className="book-page-footer">
                   <span>Her light remains</span>
                   <span>
                     {String(index + 1).padStart(2, '0')} /{' '}
-                    {String(tributes.length).padStart(2, '0')}
+                    {String(visibleTributes.length).padStart(2, '0')}
                   </span>
                 </div>
               </article>
@@ -235,12 +274,20 @@ export function TributeReader({ tributes, initialId }) {
           </div>
         )
       ) : (
-        <p className="book-empty">The first pages are waiting to be written.</p>
+        <p className="book-empty">
+          {query
+            ? 'No approved tributes match that search.'
+            : 'The first pages are waiting to be written.'}
+        </p>
       )}
       <div className="book-exit">
         <a href="#tributes">Back to tributes</a>
         <a href="#tribute-form">Write a tribute</a>
       </div>
+      <ShareActions
+        label="Share the tribute book"
+        url={`${location.origin}${location.pathname}#read${visibleTributes[0] ? `/${encodeURIComponent(tributeId(visibleTributes[0]))}` : ''}`}
+      />
     </main>
   );
 }

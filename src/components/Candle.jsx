@@ -23,13 +23,13 @@ export function Candle({ count, displayLimit, onLight, lit, pending, shared, err
       <div className="candle-shadow" aria-hidden="true" />
       <div className="candle-action">
         <button className="gold-button" type="button" onClick={onLight} disabled={lit || pending}>
-          {pending ? 'Lighting…' : lit ? 'Candle lit' : 'Light a candle'} <span>✦</span>
+          {pending ? 'Lighting…' : lit ? 'Star lit' : 'Light a star'} <span>✦</span>
         </button>
         <p className="candle-count" aria-live="polite">
           <strong>{count ?? '—'}</strong>{' '}
           {shared
-            ? `${count === 1 ? 'candle' : 'candles'} lit in her memory`
-            : `${count === 1 ? 'candle' : 'candles'} lit on this device`}
+            ? `${count === 1 ? 'star' : 'stars'} lit in her memory`
+            : `${count === 1 ? 'star' : 'stars'} lit on this device`}
         </p>
         {count > 0 && (
           <div className="candle-lights" aria-hidden="true">
@@ -40,7 +40,7 @@ export function Candle({ count, displayLimit, onLight, lit, pending, shared, err
         )}
         {count > displayLimit && (
           <p className="candle-scope">
-            Showing {displayLimit} lights of {count} candles.
+            Showing {displayLimit} of {count} lights.
           </p>
         )}
         {!shared && <p className="candle-scope">A community candle count is coming soon.</p>}

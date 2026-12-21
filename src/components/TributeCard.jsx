@@ -5,7 +5,8 @@ export function TributeCard({ tribute }) {
     <article className="tribute-card">
       <p>{tribute.message}</p>
       <div className="tribute-meta">
-        {tribute.name} · {tribute.relationship || 'In remembrance'}
+        {tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name} ·{' '}
+        {tribute.relationship || 'In remembrance'}
         <br />
         {new Intl.DateTimeFormat('en-NG', {
           day: 'numeric',

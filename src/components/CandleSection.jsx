@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
 import { supabase } from '../lib/supabase.js';
 import { Candle } from './Candle.jsx';
-import { CanvasLightField } from './CanvasLightField.jsx';
+import { lightMemorialStar } from '../lib/memorial.js';
 
 const DISPLAY_LIMIT = 24;
 
-export function CandleSection() {
+export function CandleSection({ onLightCreated }) {
   const [count, setCount] = useState(supabase ? null : 0);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [litOnce, setLitOnce] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -18,7 +19,7 @@ export function CandleSection() {
         .from('candles')
         .select('*', { count: 'exact', head: true });
       if (!active) return;
-      if (readError) setError('The candle count is temporarily unavailable.');
+      if (readError) setError('The star count is temporarily unavailable.');
       else {
         setCount(total ?? 0);
         setError('');
@@ -26,9 +27,14 @@ export function CandleSection() {
     }
     refreshCount();
     const timer = setInterval(refreshCount, 30000);
+    const channel = supabase
+      .channel('memorial-light-count')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'candles' }, refreshCount)
+      .subscribe();
     return () => {
       active = false;
       clearInterval(timer);
+      supabase.removeChannel(channel);
     };
   }, []);
 
@@ -36,39 +42,51 @@ export function CandleSection() {
     if (pending) return;
     setPending(true);
     setError('');
-    if (supabase) {
-      const { error: writeError } = await supabase.from('candles').insert({});
-      if (writeError) {
-        setError('Your candle could not be saved. Please try again.');
-        setPending(false);
-        return;
+    try {
+      if (supabase) {
+        const { id, error: writeError } = await lightMemorialStar();
+        if (writeError) {
+          setError('Your star could not be saved. Please try again.');
+          return;
+        }
+        onLightCreated?.(id);
+        setLitOnce(true);
+        const { count: total } = await supabase
+          .from('candles')
+          .select('*', { count: 'exact', head: true });
+        setCount((current) => total ?? (current ?? 0) + 1);
+      } else {
+        setCount((current) => (current ?? 0) + 1);
       }
-      const { count: total } = await supabase
-        .from('candles')
-        .select('*', { count: 'exact', head: true });
-      setCount((current) => total ?? (current ?? 0) + 1);
-      window.dispatchEvent(new CustomEvent('nnenna:candle-lit'));
-    } else {
-      setCount((current) => (current ?? 0) + 1);
+    } catch {
+      setError('Your star could not be saved. Please try again.');
+    } finally {
+      setPending(false);
     }
-    setPending(false);
   }
   return (
     <section className="candle-section section-wrap" id="candle">
-      <CanvasLightField className="candle-light-field" />
       <div className="candle-copy">
         <p className="eyebrow">A small gesture, held together</p>
         <h2>
-          Light a candle
+          Light a star
           <br />
           <em>for her memory.</em>
         </h2>
         <p>Each flame is a quiet hello. Add yours to the page and see the glow grow.</p>
         <p className="candle-display-note">
           {supabase
-            ? `The total keeps growing; the page shows up to ${DISPLAY_LIMIT} candle lights at a time.`
-            : 'Candles lit on this device for now; a shared total is coming soon.'}
+            ? `The total keeps growing; this small illustration shows up to ${DISPLAY_LIMIT} accent lights.`
+            : 'Stars lit on this device for now; a shared total is coming soon.'}
         </p>
+        {litOnce && (
+          <p className="candle-confirmation" role="status">
+            A star is shining for Nnenna.{' '}
+            <a className="text-button" href="#tribute-form">
+              Add a tribute (optional)
+            </a>
+          </p>
+        )}
       </div>
       <Candle
         count={count}

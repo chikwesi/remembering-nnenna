@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
 import { CanvasLightField } from './CanvasLightField.jsx';
 import { TributeForm } from './TributeForm.jsx';
+import { lightMemorialStar } from '../lib/memorial.js';
 import { supabase } from '../lib/supabase.js';
 
-export function MemorySky({ tributes }) {
+export function MemorySky({ tributes, onLightCreated }) {
   const [count, setCount] = useState(0);
   const [writing, setWriting] = useState(false);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
   const [zoom, setZoom] = useState(1);
   const [lighting, setLighting] = useState(false);
+  const [latestLightId, setLatestLightId] = useState(null);
   const [notice, setNotice] = useState('');
   const selectedIndex = tributes.findIndex(
     (tribute) => String(tribute.id) === String(selected?.id),
@@ -25,15 +27,17 @@ export function MemorySky({ tributes }) {
     : [];
 
   async function lightCandle() {
-    if (lighting || !supabase) return;
+    if (lighting) return;
     setLighting(true);
-    const { error } = await supabase.from('candles').insert({});
+    const { id, error } = await lightMemorialStar();
     setLighting(false);
     if (error) setNotice('Your light could not be saved. Please try again.');
     else {
-      setCount((current) => current + 1);
-      setNotice('A new light shines for Nnenna.');
-      window.dispatchEvent(new CustomEvent('nnenna:candle-lit'));
+      setLatestLightId(id);
+      onLightCreated?.(id);
+      setWriting(true);
+      setSelected(null);
+      setNotice('A star is shining for Nnenna. Add a tribute if you wish.');
     }
   }
 
@@ -49,10 +53,15 @@ export function MemorySky({ tributes }) {
     refresh();
     const timer = setInterval(refresh, 30000);
     window.addEventListener('nnenna:candle-lit', refresh);
+    const channel = supabase
+      ?.channel('memorial-sky-count')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'candles' }, refresh)
+      .subscribe();
     return () => {
       active = false;
       clearInterval(timer);
       window.removeEventListener('nnenna:candle-lit', refresh);
+      if (channel) supabase?.removeChannel(channel);
     };
   }, []);
 
@@ -104,7 +113,8 @@ export function MemorySky({ tributes }) {
                     setSearch('');
                   }}
                 >
-                  {tribute.name} · {tribute.relationship || 'Memory'}
+                  {tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name} ·{' '}
+                  {tribute.relationship || 'Memory'}
                 </button>
               ))}
             </div>
@@ -119,6 +129,23 @@ export function MemorySky({ tributes }) {
           >
             <span aria-hidden="true">✦</span> Leave a memory for Nnenna
           </button>
+          <details className="sky-tribute-list">
+            <summary>Browse approved tributes</summary>
+            <div>
+              {tributes.map((tribute) => (
+                <button
+                  type="button"
+                  key={tribute.id}
+                  onClick={() => {
+                    setSelected(tribute);
+                    setWriting(false);
+                  }}
+                >
+                  {tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name}
+                </button>
+              ))}
+            </div>
+          </details>
         </div>
         <div className="sky-panel">
           {writing ? (
@@ -129,7 +156,7 @@ export function MemorySky({ tributes }) {
                   Close
                 </button>
               </div>
-              <TributeForm />
+              <TributeForm lightId={latestLightId} />
             </>
           ) : selected ? (
             <div className="sky-memory">
@@ -141,7 +168,7 @@ export function MemorySky({ tributes }) {
               </div>
               <blockquote>“{selected.message}”</blockquote>
               <p>
-                {selected.name}
+                {selected.anonymous || !selected.name ? 'Anonymous' : selected.name}
                 {selected.relationship ? ` · ${selected.relationship}` : ''}
               </p>
               <div className="sky-reader-controls">
@@ -179,7 +206,7 @@ export function MemorySky({ tributes }) {
           onClick={lightCandle}
           disabled={lighting}
         >
-          {lighting ? 'Lighting…' : 'Light a candle'}
+          {lighting ? 'Lighting…' : 'Light a star'}
         </button>
         <div className="sky-memory-links">
           {tributes.slice(0, 5).map((tribute) => (
@@ -190,7 +217,7 @@ export function MemorySky({ tributes }) {
                 setSelected(tribute);
                 setWriting(false);
               }}
-              aria-label={`Read a memory from ${tribute.name}`}
+              aria-label={`Read a memory from ${tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name}`}
             >
               ✦
             </button>
