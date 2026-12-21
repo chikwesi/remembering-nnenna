@@ -22,3 +22,17 @@ create policy "Anyone can light a candle" on public.candles for insert with chec
 create policy "Anyone can count candles" on public.candles for select using (true);
 grant select, insert on table public.tributes to anon;
 grant select, insert on table public.candles to anon;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'tributes'
+  ) then
+    alter publication supabase_realtime add table public.tributes;
+  end if;
+end
+$$;

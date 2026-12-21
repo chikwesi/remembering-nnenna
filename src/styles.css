@@ -573,6 +573,323 @@ h2 em {
     padding-block: 25px;
   }
 }
+
+.night-memorial {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(circle at 65% 24%, #20201e, #101112 48%, #0b0c0d);
+  color: #f3f0e8;
+}
+.site-wide-light-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+  mix-blend-mode: screen;
+}
+.night-memorial > section {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  color: #f3f0e8;
+  border-color: rgb(239 220 170 / 18%);
+}
+.night-memorial h1,
+.night-memorial h2,
+.night-memorial h3 {
+  color: #f3f0e8;
+}
+.night-memorial p,
+.night-memorial .story-copy,
+.night-memorial .service-card p:last-child {
+  color: #d2cdc2;
+}
+.night-memorial .service-card,
+.night-memorial .tribute-card,
+.night-memorial .tribute-form {
+  background: rgb(16 17 18 / 86%);
+  color: #f3f0e8;
+}
+.night-memorial .service-grid {
+  background: rgb(239 220 170 / 18%);
+  border-color: rgb(239 220 170 / 18%);
+}
+.night-memorial .hero {
+  min-height: 100svh;
+}
+.night-memorial .hero-copy h1 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 200;
+  letter-spacing: -0.045em;
+}
+.night-memorial .outline-button,
+.night-memorial .text-button {
+  color: #eee7d5;
+  border-color: rgb(239 220 170 / 45%);
+}
+.night-memorial .candle-visual {
+  background: transparent;
+}
+.night-memorial input,
+.night-memorial textarea {
+  background: #20201f;
+  color: #fff;
+}
+
+.memory-sky .sky-canvas {
+  left: 45%;
+  width: 55%;
+  height: 100%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.sky-content {
+  grid-template-columns: 43% minmax(0, 1fr);
+  padding-left: clamp(30px, 6vw, 100px);
+  padding-right: clamp(30px, 6vw, 100px);
+}
+.sky-intro h1 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 200;
+  letter-spacing: -0.045em;
+  font-size: clamp(3.5rem, 5.5vw, 5.6rem);
+}
+.sky-top,
+.sky-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.sky-top {
+  top: 0;
+}
+.sky-bottom {
+  bottom: 0;
+}
+
+body {
+  background: #0c0d0e;
+  color: #f1eee7;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #101112;
+  border-color: #343434;
+  font: 0.76rem monospace;
+  letter-spacing: 0.14em;
+}
+.topbar a,
+.topbar nav a,
+.brand {
+  color: #ddd9cf;
+}
+.night-memorial > section {
+  min-height: 75svh;
+  padding: clamp(80px, 11vh, 150px) clamp(28px, 7vw, 110px);
+  border-bottom: 1px solid #343434;
+}
+.night-memorial .hero {
+  min-height: calc(100svh - 78px);
+}
+.night-memorial .hero h1,
+.night-memorial h2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 200;
+  letter-spacing: -0.055em;
+}
+.night-memorial .hero h1 em,
+.night-memorial h2 em {
+  color: #f1eee7;
+  font-style: normal;
+}
+.night-memorial .lede {
+  color: #c4c0b8;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.night-memorial .eyebrow,
+.night-memorial .chapter-label,
+.night-memorial .service-date,
+.night-memorial .date-line,
+.night-memorial .tribute-meta,
+.night-memorial .form-note {
+  color: #aaa69e;
+  font: 0.78rem monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.night-memorial .gold-button {
+  background: #f2c84d;
+  color: #171511;
+  border-radius: 2px;
+  font: 0.8rem monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.night-memorial .outline-button {
+  border-radius: 2px;
+  border-color: #77736b;
+  color: #eee9dc;
+}
+.night-memorial .portrait-card {
+  transform: none;
+  opacity: 0.82;
+}
+.night-memorial .portrait-frame,
+.night-memorial .portrait-caption {
+  background: transparent;
+  box-shadow: none;
+}
+.night-memorial .portrait-frame img {
+  filter: grayscale(0.35) brightness(0.8);
+}
+.night-memorial .floral {
+  opacity: 0.16;
+  filter: grayscale(1);
+}
+.night-memorial .service-card,
+.night-memorial .tribute-card {
+  background: rgb(18 19 20 / 80%);
+  border: 1px solid #383838;
+  box-shadow: none;
+}
+.night-memorial .tribute-card p,
+.night-memorial .pull-quote {
+  color: #f2eee5;
+}
+.night-memorial .write-section {
+  margin-bottom: 0;
+}
+.night-memorial .tribute-form label {
+  color: #d5cfc3;
+}
+.night-memorial .tribute-form input,
+.night-memorial .tribute-form textarea {
+  background: transparent;
+  border-color: #666;
+  color: #fff;
+}
+.footer {
+  width: 100%;
+  padding-inline: 7vw;
+  background: #0c0d0e;
+  color: #aaa69e;
+  border-color: #343434;
+  font-family: monospace;
+}
+.sky-search {
+  color: #c6c1b6;
+  font: 0.75rem monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.sky-search input {
+  display: block;
+  width: min(230px, 32vw);
+  padding: 7px 0;
+  border: 0;
+  border-bottom: 1px solid #777;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font:
+    1rem Arial,
+    sans-serif;
+}
+.sky-results {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  width: min(380px, 85vw);
+  padding: 10px;
+  background: #1b1c1d;
+  border: 1px solid #666;
+}
+.sky-results button,
+.sky-reader-controls button,
+.sky-light-button,
+.sky-zoom button {
+  background: transparent;
+  border: 0;
+  color: #e9dcae;
+  cursor: pointer;
+  font: 0.78rem monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.sky-results button {
+  padding: 9px;
+  text-align: left;
+}
+.sky-reader-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 22px;
+  margin-top: 22px;
+  border-top: 1px solid #666;
+  font: 0.75rem monospace;
+}
+.sky-zoom {
+  display: flex;
+  gap: 8px;
+}
+.sky-zoom button {
+  border: 1px solid #666;
+  width: 32px;
+  height: 32px;
+  font-size: 1.1rem;
+}
+.sky-light-button {
+  border-bottom: 1px solid #ad914a;
+  padding: 8px 0;
+}
+@media (max-width: 800px) {
+  .sky-search input {
+    width: 130px;
+  }
+  .sky-bottom {
+    position: relative;
+    justify-content: center;
+  }
+}
+@media (max-width: 800px) {
+  .night-memorial > section {
+    min-height: 0;
+    padding: 80px 24px;
+  }
+  .night-memorial .hero {
+    min-height: calc(100svh - 78px);
+  }
+}
+.sky-prompt {
+  opacity: 0;
+}
+.sky-panel:has(.sky-memory),
+.sky-panel:has(.write-section) {
+  padding: 24px;
+  background: rgb(17 18 18 / 82%);
+}
+@media (max-width: 800px) {
+  .memory-sky .sky-canvas {
+    left: 0;
+    width: 100%;
+    opacity: 0.6;
+  }
+  .sky-content {
+    grid-template-columns: 1fr;
+    padding: 130px 28px 120px;
+  }
+  .sky-intro h1 {
+    font-size: clamp(3.1rem, 11vw, 5rem);
+  }
+  .sky-panel:has(.sky-memory),
+  .sky-panel:has(.write-section) {
+    background: rgb(17 18 18 / 94%);
+  }
+}
 /* Editorial / poster direction */
 :root {
   --ink: #151515;
@@ -2070,5 +2387,198 @@ html.book-mode {
   }
   .service-card {
     min-height: 0;
+  }
+}
+
+.memory-sky {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(circle at 65% 54%, #1c1b1a, #101112 62%, #0b0c0d);
+  color: #f3f0e8;
+  isolation: isolate;
+}
+.memory-sky .sky-canvas {
+  z-index: 0;
+  opacity: 1;
+  mix-blend-mode: screen;
+}
+.sky-top,
+.sky-bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 26px clamp(24px, 4vw, 64px);
+  font: 0.78rem/1.4 monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.sky-top a,
+.sky-bottom a {
+  color: #d8d4c9;
+  text-decoration: none;
+}
+.sky-top span {
+  font:
+    italic 1.35rem Georgia,
+    serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sky-content {
+  position: relative;
+  z-index: 2;
+  min-height: calc(100svh - 150px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr);
+  align-items: center;
+  gap: 7vw;
+  padding: 60px clamp(24px, 7vw, 120px);
+}
+.sky-intro {
+  max-width: 670px;
+}
+.sky-kicker,
+.sky-meta,
+.sky-count,
+.sky-action,
+.sky-panel-heading {
+  font: 0.78rem/1.5 monospace;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+.sky-kicker {
+  color: #e5c772;
+}
+.sky-intro h1 {
+  margin: 20px 0 24px;
+  font:
+    300 clamp(3.6rem, 7vw, 7rem)/0.98 Georgia,
+    serif;
+  letter-spacing: -0.05em;
+}
+.sky-meta {
+  color: #c9c6c0;
+}
+.sky-count {
+  margin: 44px 0 70px;
+  color: #e9c461;
+}
+.sky-action {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid #b69b55;
+  background: transparent;
+  color: #f2efdf;
+  cursor: pointer;
+  text-align: left;
+}
+.sky-action span {
+  margin-right: 10px;
+  color: #f3cb5f;
+}
+.sky-panel {
+  min-height: 300px;
+  max-width: 560px;
+  width: 100%;
+  justify-self: end;
+}
+.sky-prompt {
+  color: #e8e3d8;
+  padding: 56px 0;
+}
+.sky-prompt p {
+  font:
+    italic 1.7rem Georgia,
+    serif;
+}
+.sky-prompt span {
+  color: #aaa49a;
+}
+.sky-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  color: #e8c66b;
+}
+.sky-panel-heading button {
+  border: 0;
+  background: transparent;
+  color: #ddd;
+  cursor: pointer;
+}
+.sky-memory blockquote {
+  margin: 32px 0;
+  font:
+    italic clamp(1.5rem, 2.5vw, 2.5rem)/1.4 Georgia,
+    serif;
+}
+.sky-memory p {
+  color: #e9c461;
+}
+.memory-sky .write-section {
+  display: block;
+  padding: 12px 0;
+  background: transparent;
+  border: 0;
+}
+.memory-sky .form-intro {
+  display: none;
+}
+.memory-sky .tribute-form {
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.memory-sky .tribute-form label {
+  color: #d6d2c8;
+}
+.memory-sky .tribute-form input,
+.memory-sky .tribute-form textarea {
+  color: #fff;
+  background: rgb(255 255 255 / 5%);
+  border-color: rgb(255 255 255 / 24%);
+}
+.memory-sky .form-note {
+  color: #bdb8af;
+}
+.sky-bottom {
+  align-items: end;
+}
+.sky-memory-links {
+  display: flex;
+  gap: 18px;
+}
+.sky-memory-links button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: #f6d974;
+  text-shadow: 0 0 13px #ffd766;
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  .sky-content {
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding-top: 12vh;
+  }
+  .sky-panel {
+    justify-self: start;
+    min-height: 180px;
+  }
+  .sky-intro h1 {
+    font-size: clamp(3rem, 11vw, 5rem);
+  }
+  .sky-count {
+    margin: 28px 0 38px;
+  }
+  .sky-top,
+  .sky-bottom {
+    flex-wrap: wrap;
   }
 }

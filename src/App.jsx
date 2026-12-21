@@ -10,6 +10,8 @@ import { CandleSection } from './components/CandleSection.jsx';
 import { Tributes } from './components/Tributes.jsx';
 import { TributeForm } from './components/TributeForm.jsx';
 import { PhotoPage } from './components/PhotoPage.jsx';
+import { MemorySky } from './components/MemorySky.jsx';
+import { CanvasLightField } from './components/CanvasLightField.jsx';
 
 function CandlePage() {
   return (
@@ -38,19 +40,38 @@ export function App() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase
-      .from('tributes')
-      .select('id,name,relationship,message,created_at')
-      .eq('approved', true)
-      .order('created_at', { ascending: false })
-      .then(({ data }) => {
-        if (data) setTributes(data);
-      });
+
+    let active = true;
+    const loadApprovedTributes = async () => {
+      const { data, error } = await supabase
+        .from('tributes')
+        .select('id,name,relationship,message,created_at')
+        .eq('approved', true)
+        .order('created_at', { ascending: false });
+
+      if (active && !error && data) setTributes(data);
+    };
+
+    const channel = supabase
+      .channel('public-approved-tributes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'tributes' },
+        loadApprovedTributes,
+      )
+      .subscribe();
+
+    loadApprovedTributes();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   if (hash.startsWith('#read/'))
     return <TributeReader tributes={tributes} initialId={hash.slice(6)} />;
-  if (hash === '#candle') return <CandlePage />;
+  if (hash === '#candle') return <MemorySky tributes={tributes} />;
   if (hash === '#gallery')
     return (
       <>
@@ -66,7 +87,8 @@ export function App() {
     <>
       <div className="grain" />
       <Header />
-      <main id="top">
+      <main id="top" className="night-memorial">
+        <CanvasBackdrop />
         <Hero />
         <Story />
         <ServiceDetails />
@@ -80,4 +102,8 @@ export function App() {
       </footer>
     </>
   );
+}
+
+function CanvasBackdrop() {
+  return <CanvasLightField className="site-wide-light-field" />;
 }

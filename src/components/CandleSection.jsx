@@ -3,20 +3,10 @@ import { supabase } from '../lib/supabase.js';
 import { Candle } from './Candle.jsx';
 import { CanvasLightField } from './CanvasLightField.jsx';
 
-const LIT_KEY = 'nnenna-candle-lit';
 const DISPLAY_LIMIT = 24;
 
-function wasLitHere() {
-  try {
-    return localStorage.getItem(LIT_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
 export function CandleSection() {
-  const [count, setCount] = useState(supabase ? null : wasLitHere() ? 1 : 0);
-  const [lit, setLit] = useState(wasLitHere);
+  const [count, setCount] = useState(supabase ? null : 0);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
 
@@ -43,7 +33,7 @@ export function CandleSection() {
   }, []);
 
   async function lightCandle() {
-    if (lit || pending) return;
+    if (pending) return;
     setPending(true);
     setError('');
     if (supabase) {
@@ -59,15 +49,9 @@ export function CandleSection() {
       setCount((current) => total ?? (current ?? 0) + 1);
       window.dispatchEvent(new CustomEvent('nnenna:candle-lit'));
     } else {
-      setCount(1);
+      setCount((current) => (current ?? 0) + 1);
     }
-    setLit(true);
     setPending(false);
-    try {
-      localStorage.setItem(LIT_KEY, 'true');
-    } catch {
-      // The current page still records the lit candle.
-    }
   }
   return (
     <section className="candle-section section-wrap" id="candle">
@@ -83,14 +67,14 @@ export function CandleSection() {
         <p className="candle-display-note">
           {supabase
             ? `The total keeps growing; the page shows up to ${DISPLAY_LIMIT} candle lights at a time.`
-            : 'Your candle stays with this device for now; a shared total is coming soon.'}
+            : 'Candles lit on this device for now; a shared total is coming soon.'}
         </p>
       </div>
       <Candle
         count={count}
         displayLimit={DISPLAY_LIMIT}
         onLight={lightCandle}
-        lit={lit}
+        lit={false}
         pending={pending}
         shared={Boolean(supabase)}
         error={error}
