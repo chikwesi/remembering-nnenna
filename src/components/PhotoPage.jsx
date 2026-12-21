@@ -9,7 +9,8 @@ export function PhotoPage() {
         <p className="eyebrow">Moments we keep</p>
         <h2>A life, held in pictures.</h2>
         <p>
-          One portrait to begin the album. More family photographs can be added as the book grows.
+          The family announcement is kept here in full, alongside the photographs and memories
+          shared by her family.
         </p>
       </div>
       <button
@@ -18,7 +19,7 @@ export function PhotoPage() {
         onClick={() => window.open('/memorial-card.png', '_blank', 'noopener,noreferrer')}
       >
         <img src="/memorial-card.png" alt="Mrs Nnenna Ugwuji Akani Uwa" />
-        <span>Mrs Nnenna Ugwuji Akani Uwa · Memorial portrait</span>
+        <span>Family announcement · Funeral programme</span>
       </button>
       <a className="dedicated-back" href="#top">
         Return to the memorial

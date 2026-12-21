@@ -6,29 +6,36 @@ export function Tributes({ tributes }) {
   const [shown, setShown] = useState(3);
   return (
     <section className="tributes section-wrap" id="tributes">
-      <img className="floral floral-tribute" src="/floral-corner.png" alt="" aria-hidden="true" />
       <div className="section-heading">
         <div>
-          <p className="eyebrow">From the book</p>
+          <p className="eyebrow">Shared in remembrance</p>
           <h2>Words left with love</h2>
         </div>
         <div className="chapter-label">
-          <span>02</span>
+          <span>{String(tributes.length).padStart(2, '0')}</span>
           <span>Tributes</span>
         </div>
       </div>
-      <div className="tribute-grid">
-        {tributes.slice(0, shown).map((tribute) => (
-          <TributeCard key={tributeId(tribute)} tribute={tribute} />
-        ))}
-      </div>
+      {tributes.length ? (
+        <div className="tribute-grid">
+          {tributes.slice(0, shown).map((tribute) => (
+            <TributeCard key={tributeId(tribute)} tribute={tribute} />
+          ))}
+        </div>
+      ) : (
+        <p className="book-empty">The first approved tributes will appear here.</p>
+      )}
       <div className="center-action">
-        <a className="outline-button" href={`#read/${tributeId(tributes[0])}`}>
-          Open the tribute book
-        </a>
-        <button className="outline-button" onClick={() => setShown((value) => value + 3)}>
-          Read more tributes
-        </button>
+        {tributes.length > 0 && (
+          <a className="outline-button" href={`#read/${tributeId(tributes[0])}`}>
+            Open the tribute book
+          </a>
+        )}
+        {tributes.length > shown && (
+          <button className="outline-button" onClick={() => setShown((value) => value + 3)}>
+            Read more tributes
+          </button>
+        )}
       </div>
     </section>
   );

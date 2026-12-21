@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { supabase } from './lib/supabase.js';
 import { sampleTributes } from './lib/tributes.js';
-import { TributeReader } from './components/TributeReader.jsx';
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
 import { Story } from './components/Story.jsx';
@@ -11,26 +12,10 @@ import { Tributes } from './components/Tributes.jsx';
 import { TributeForm } from './components/TributeForm.jsx';
 import { PhotoPage } from './components/PhotoPage.jsx';
 import { MemorySky } from './components/MemorySky.jsx';
+import { TributeReader } from './components/TributeReader.jsx';
 import { CanvasLightField } from './components/CanvasLightField.jsx';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
-
-function CandlePage() {
-  return (
-    <>
-      <div className="grain" />
-      <Header />
-      <main id="top" className="dedicated-page">
-        <CandleSection />
-        <a className="dedicated-back" href="#top">
-          Return to the memorial
-        </a>
-      </main>
-    </>
-  );
-}
 
 export function App() {
   const [tributes, setTributes] = useState(sampleTributes);
@@ -38,36 +23,27 @@ export function App() {
   const [lightId, setLightId] = useState(null);
 
   useEffect(() => {
-    const updateHash = () => setHash(location.hash);
-    addEventListener('hashchange', updateHash);
-    return () => removeEventListener('hashchange', updateHash);
+    const syncHash = () => setHash(location.hash);
+    addEventListener('hashchange', syncHash);
+    return () => removeEventListener('hashchange', syncHash);
   }, []);
 
   useEffect(() => {
     if (!supabase) return;
-
     let active = true;
-    const loadApprovedTributes = async () => {
+    const refresh = async () => {
       const { data, error } = await supabase
         .from('tributes')
         .select('id,name,relationship,message,created_at,anonymous,candle_id')
         .eq('approved', true)
         .order('created_at', { ascending: false });
-
       if (active && !error && data) setTributes(data);
     };
-
     const channel = supabase
-      .channel('public-approved-tributes')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'tributes' },
-        loadApprovedTributes,
-      )
+      .channel('memorial-approved-tributes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tributes' }, refresh)
       .subscribe();
-
-    loadApprovedTributes();
-
+    refresh();
     return () => {
       active = false;
       supabase.removeChannel(channel);
@@ -75,13 +51,14 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const main = document.querySelector('.night-memorial');
-    if (!main || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.querySelector('.memorial-page');
+    if (!root) return;
     const context = gsap.context(() => {
-      gsap.utils.toArray('.night-memorial > section').forEach((section) => {
+      gsap.utils.toArray('[data-reveal]').forEach((section) => {
         gsap.fromTo(
           section,
-          { autoAlpha: 0, y: 22 },
+          { autoAlpha: 0, y: 20 },
           {
             autoAlpha: 1,
             y: 0,
@@ -91,38 +68,31 @@ export function App() {
           },
         );
       });
-      const sky = main.querySelector('.site-wide-light-field');
-      if (sky) {
-        gsap.to(sky, {
-          yPercent: 8,
-          ease: 'none',
-          scrollTrigger: { trigger: main, start: 'top top', end: 'bottom bottom', scrub: 0.5 },
-        });
-      }
-    }, main);
+      gsap.to('.memorial-page__stars', {
+        yPercent: 6,
+        ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+      });
+    }, root);
     return () => context.revert();
   }, [hash]);
 
-  if (hash.startsWith('#read/'))
+  if (hash === '#read' || hash.startsWith('#read/'))
     return <TributeReader tributes={tributes} initialId={hash.slice(6)} />;
   if (hash === '#candle') return <MemorySky tributes={tributes} onLightCreated={setLightId} />;
   if (hash === '#gallery')
     return (
       <>
-        <div className="grain" />
         <Header />
-        <main id="top" className="dedicated-page">
-          <PhotoPage />
-        </main>
+        <PhotoPage />
       </>
     );
 
   return (
-    <>
-      <div className="grain" />
+    <div className="memorial-page" id="top">
+      <CanvasLightField className="memorial-page__stars" />
       <Header />
-      <main id="top" className="night-memorial">
-        <CanvasBackdrop />
+      <main>
         <Hero />
         <Story />
         <ServiceDetails />
@@ -130,14 +100,10 @@ export function App() {
         <TributeForm lightId={lightId} />
         <Tributes tributes={tributes} />
       </main>
-      <footer className="footer section-wrap">
-        <span>Made with love for the Alich​i family</span>
-        <span>Her light remains · 2026</span>
+      <footer className="site-footer">
+        <span>In loving memory of Mrs Nnenna Ugwuji Akani Uwa</span>
+        <a href="#read">Read the tribute book</a>
       </footer>
-    </>
+    </div>
   );
-}
-
-function CanvasBackdrop() {
-  return <CanvasLightField className="site-wide-light-field" />;
 }

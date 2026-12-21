@@ -2,44 +2,53 @@ import { ShareActions } from './ShareActions.jsx';
 
 export function Hero() {
   return (
-    <section className="hero section-wrap">
-      <img className="floral floral-hero" src="/floral-corner.png" alt="" aria-hidden="true" />
-      <div className="hero-copy">
-        <p className="eyebrow">
-          Memorial edition <span className="poster-number">No. 01</span>
+    <section className="hero-panel" data-reveal aria-labelledby="memorial-title">
+      <div className="hero-panel__copy">
+        <p className="overline">
+          <span /> A life, in memories
         </p>
-        <h1>
-          In loving memory of <em>Nnenna.</em>
+        <p className="hero-panel__intro">In loving memory of</p>
+        <h1 id="memorial-title">
+          Nnenna
+          <br />
+          <em>Ugwuji Akani Uwa</em>
         </h1>
-        <p className="lede">
-          A gentle place to gather the stories, prayers, and small moments that keep her close.
+        <p className="hero-panel__nee">née Nina Alichi</p>
+        <p className="hero-panel__lead">
+          A beloved daughter, sister, wife, mother, and aunty. Her kindness and the love she gave
+          continue to live in the people who knew her.
         </p>
-        <div className="hero-actions">
-          <a className="gold-button" href="#candle">
-            Light a star
+        <div className="hero-panel__actions">
+          <a className="button button--gold" href="#candle">
+            <span aria-hidden="true">✦</span> Light a star
           </a>
-          <a className="text-button" href="#story">
-            Turn the page <span>↓</span>
+          <a className="button button--quiet" href="#tributes">
+            Read her tributes <span aria-hidden="true">↓</span>
           </a>
-          <ShareActions label="Invite family and friends" />
         </div>
-        <p className="date-line">
+        <p className="hero-panel__date">
           7 November 2026 <span>·</span> 61 years of light
         </p>
-        <div className="poster-footer">
-          <span>Mrs Nnenna Ugwuji Akani Uwa</span>
-          <span>née Nina Alich​i</span>
-        </div>
+        <ShareActions label="Invite family and friends" />
       </div>
-      <div className="portrait-card">
-        <div className="portrait-frame">
-          <img src="/memorial-card.png" alt="Mrs Nnenna Ugwuji Akani Uwa" />
+      <figure className="hero-portrait">
+        <div className="hero-portrait__image">
+          <img
+            src="/memorial-card.png"
+            alt="Portrait of Mrs Nnenna, cropped from the family announcement"
+          />
         </div>
-        <div className="portrait-caption">
+        <figcaption>
           <span>Mrs Nnenna Ugwuji Akani Uwa</span>
-          <span>née Nina Alich​i</span>
-        </div>
-      </div>
+          <span>1945 — 2026</span>
+        </figcaption>
+        <span className="hero-portrait__index" aria-hidden="true">
+          01 / 02
+        </span>
+      </figure>
+      <span className="hero-panel__side-note" aria-hidden="true">
+        REMEMBER · 2026
+      </span>
     </section>
   );
 }

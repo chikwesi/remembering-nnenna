@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
 import { supabase } from '../lib/supabase.js';
-import { Candle } from './Candle.jsx';
 import { lightMemorialStar } from '../lib/memorial.js';
 
 const DISPLAY_LIMIT = 24;
@@ -88,15 +87,24 @@ export function CandleSection({ onLightCreated }) {
           </p>
         )}
       </div>
-      <Candle
-        count={count}
-        displayLimit={DISPLAY_LIMIT}
-        onLight={lightCandle}
-        lit={false}
-        pending={pending}
-        shared={Boolean(supabase)}
-        error={error}
-      />
+      <div className="candle-art" aria-label={`${count ?? 0} lights shared in memory`}>
+        <div className="candle-art__lights" aria-hidden="true">
+          {Array.from({ length: Math.min(count ?? 0, DISPLAY_LIMIT) }, (_, index) => (
+            <span className="candle-art__light" key={index} />
+          ))}
+        </div>
+        <div className="candle-art__controls">
+          <button type="button" onClick={lightCandle} disabled={pending}>
+            {pending ? 'Lighting…' : 'Light a star'}
+          </button>
+          <span className="candle-art__count">{count ?? '—'} lights</span>
+        </div>
+        {error && (
+          <p className="candle-art__error" role="status">
+            {error}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
