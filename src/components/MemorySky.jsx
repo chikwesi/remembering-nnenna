@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'preact/hooks';
 import { CanvasLightField } from './CanvasLightField.jsx';
-import { TributeForm } from './TributeForm.jsx';
+import { CandleSection } from './CandleSection.jsx';
 import { lightMemorialStar } from '../lib/memorial.js';
 import { supabase } from '../lib/supabase.js';
 
-export function MemorySky({ tributes, onLightCreated }) {
+export function MemorySky({ tributes, onLightCreated, initialTributeId }) {
   const [count, setCount] = useState(0);
   const [writing, setWriting] = useState(false);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
   const [zoom, setZoom] = useState(1);
   const [lighting, setLighting] = useState(false);
-  const [latestLightId, setLatestLightId] = useState(null);
   const [notice, setNotice] = useState('');
+  useEffect(() => {
+    if (!initialTributeId) return;
+    const tribute = tributes.find((item) => String(item.id) === String(initialTributeId));
+    if (tribute) {
+      setSelected(tribute);
+      setWriting(false);
+    }
+  }, [initialTributeId, tributes]);
   const selectedIndex = tributes.findIndex(
     (tribute) => String(tribute.id) === String(selected?.id),
   );
@@ -33,11 +40,8 @@ export function MemorySky({ tributes, onLightCreated }) {
     setLighting(false);
     if (error) setNotice('Your light could not be saved. Please try again.');
     else {
-      setLatestLightId(id);
       onLightCreated?.(id);
-      setWriting(true);
-      setSelected(null);
-      setNotice('A star is shining for Nnenna. Add a tribute if you wish.');
+      setNotice('A star is shining for Nnenna.');
     }
   }
 
@@ -82,11 +86,11 @@ export function MemorySky({ tributes, onLightCreated }) {
         <a href="#top">Back to the memorial</a>
         <span>Her light remains</span>
         <label className="sky-search">
-          Find a tribute{' '}
           <input
+            aria-label="Search tributes"
             value={search}
             onInput={(event) => setSearch(event.currentTarget.value)}
-            placeholder="Name or words"
+            placeholder="Find a tribute by name or words"
           />
         </label>
       </div>
@@ -129,25 +133,8 @@ export function MemorySky({ tributes, onLightCreated }) {
           >
             <span aria-hidden="true">✦</span> Leave a memory for Nnenna
           </button>
-          <details className="sky-tribute-list">
-            <summary>Browse approved tributes</summary>
-            <div>
-              {tributes.map((tribute) => (
-                <button
-                  type="button"
-                  key={tribute.id}
-                  onClick={() => {
-                    setSelected(tribute);
-                    setWriting(false);
-                  }}
-                >
-                  {tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name}
-                </button>
-              ))}
-            </div>
-          </details>
         </div>
-        <div className="sky-panel">
+        <div className={`sky-panel${writing ? ' sky-panel--writing' : ''}`}>
           {writing ? (
             <>
               <div className="sky-panel-heading">
@@ -156,7 +143,7 @@ export function MemorySky({ tributes, onLightCreated }) {
                   Close
                 </button>
               </div>
-              <TributeForm lightId={latestLightId} />
+              <CandleSection embedded onLightCreated={onLightCreated} />
             </>
           ) : selected ? (
             <div className="sky-memory">
@@ -193,21 +180,26 @@ export function MemorySky({ tributes, onLightCreated }) {
             </div>
           ) : (
             <div className="sky-prompt">
-              <p>Every light holds a memory.</p>
-              <span>Click a light to open a tribute, or leave your own.</span>
+              <p>Brighter stars hold a written tribute.</p>
+              <span>Click one to read their words.</span>
             </div>
           )}
         </div>
       </div>
       <div className="sky-bottom">
-        <button
-          type="button"
-          className="sky-light-button"
-          onClick={lightCandle}
-          disabled={lighting}
-        >
-          {lighting ? 'Lighting…' : 'Light a star'}
-        </button>
+        <div className="sky-footer-actions">
+          <button
+            type="button"
+            className="sky-light-button"
+            onClick={lightCandle}
+            disabled={lighting}
+          >
+            {lighting ? 'Lighting…' : 'Light a star'}
+          </button>
+          <a className="sky-read-link" href="#read/continuous">
+            Read all tributes
+          </a>
+        </div>
         <div className="sky-memory-links">
           {tributes.slice(0, 5).map((tribute) => (
             <button

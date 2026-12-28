@@ -753,6 +753,25 @@ dialog.tribute-preview:not([open]) {
   overflow: hidden;
   background: #101112;
 }
+.sky-top,
+.sky-content,
+.sky-bottom {
+  pointer-events: none;
+}
+.sky-top > *,
+.sky-content > *,
+.sky-bottom > * {
+  pointer-events: auto;
+}
+.sky-content > .sky-intro {
+  pointer-events: none;
+}
+.sky-intro a,
+.sky-intro button,
+.sky-intro input,
+.sky-intro details {
+  pointer-events: auto;
+}
 .sky-canvas {
   position: absolute;
   inset: 0;
@@ -771,7 +790,23 @@ dialog.tribute-preview:not([open]) {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.sky-top > a {
+  flex: 0 0 auto;
+}
+.sky-top > span {
+  flex: 0 0 auto;
+}
+.sky-top .sky-search {
+  flex: 0 1 300px;
+  width: min(30vw, 300px);
+  margin: 0;
+}
+.sky-top .sky-search input {
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
 }
 .sky-content {
   min-height: calc(100svh - 120px);
@@ -789,12 +824,6 @@ dialog.tribute-preview:not([open]) {
 .sky-prompt {
   color: #aaa69e;
 }
-.sky-action {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-top: 65px;
-}
 .sky-panel {
   max-width: 570px;
   width: 100%;
@@ -804,11 +833,111 @@ dialog.tribute-preview:not([open]) {
   background: rgba(16, 17, 18, 0.76);
   backdrop-filter: blur(8px);
 }
+.sky-panel--writing {
+  background: rgba(18, 19, 20, 0.88);
+  backdrop-filter: none;
+}
+.sky-panel--writing .candle-section--embedded {
+  padding: 0;
+  border: 0;
+}
+.memorial-light-form--embedded {
+  display: block;
+}
+.tribute-step--embedded {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+.sky-panel--writing .tribute-step--embedded.is-expanded {
+  background: rgba(13, 14, 15, 0.98);
+}
 .sky-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   font: 400 12px var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
+}
+.sky-action {
+  margin-top: 65px;
+}
+.sky-panel-heading button,
+.sky-reader-controls button,
+.sky-results button,
+.sky-tribute-list button,
+.sky-memory-links button,
+.sky-action,
+.sky-light-button {
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  background: rgba(16, 17, 18, 0.62);
+  color: var(--paper);
+  cursor: pointer;
+  font: 10px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sky-panel-heading button,
+.sky-action {
+  border-width: 0 0 1px;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--gold);
+}
+.sky-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 65px;
+}
+.sky-light-button {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #15140f;
+  padding: 13px 18px;
+}
+.sky-panel-heading button:hover,
+.sky-reader-controls button:hover,
+.sky-results button:hover,
+.sky-tribute-list button:hover,
+.sky-memory-links button:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.sky-read-link {
+  display: inline-block;
+  margin: 0;
+  border-bottom: 1px solid rgba(232, 201, 78, 0.4);
+  color: var(--gold);
+  font: 10px var(--mono);
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  text-underline-offset: 4px;
+}
+.sky-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.sky-footer-actions .sky-read-link {
+  white-space: nowrap;
+}
+.sky-results {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.sky-reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
 }
 .sky-search {
   margin: 15px 0;
@@ -833,6 +962,7 @@ dialog.tribute-preview:not([open]) {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 18px;
   color: #928e86;
   font: 9px var(--mono);
   letter-spacing: 0.12em;
@@ -898,6 +1028,18 @@ dialog.tribute-preview:not([open]) {
   gap: 24px;
   padding: 44px 0 30px;
 }
+.reader--book .book-intro {
+  display: block;
+  padding: 18px 0 12px;
+}
+.reader--book .book-intro h1 {
+  font-size: clamp(32px, 3.8vw, 46px);
+  margin: 3px 0;
+  text-align: left;
+}
+.reader--book .book-intro > p:last-child {
+  display: none;
+}
 .book-intro h1 {
   font: 400 clamp(40px, 6vw, 74px)/1 var(--serif);
   margin: 10px 0;
@@ -909,6 +1051,15 @@ dialog.tribute-preview:not([open]) {
 .reader-layout-switch {
   display: flex;
   gap: 8px;
+}
+.reader-tools {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 12px;
 }
 .reader-layout-switch button,
 .book-controls button {
@@ -929,7 +1080,8 @@ dialog.tribute-preview:not([open]) {
   position: relative;
   z-index: 1;
   max-width: 420px;
-  margin: 0 auto 28px;
+  flex: 0 1 360px;
+  margin: 0;
 }
 .book-search input {
   font: 11px var(--mono);
@@ -939,13 +1091,13 @@ dialog.tribute-preview:not([open]) {
   z-index: 1;
   width: min(100%, 1100px);
   margin: 0 auto;
-  min-height: min(68vh, 760px);
+  min-height: min(72vh, 780px);
   display: grid;
   place-items: center;
 }
 .book-host {
   width: 100%;
-  height: min(68vh, 760px);
+  height: min(72vh, 780px);
   min-height: 440px;
 }
 .book-host .stf__parent {
@@ -961,7 +1113,7 @@ dialog.tribute-preview:not([open]) {
   flex-direction: column;
 }
 .book-page-content {
-  font: 400 clamp(17px, 2vw, 25px)/1.75 var(--serif);
+  font: 400 clamp(16px, 1.6vw, 21px)/1.6 var(--serif);
   overflow: auto;
 }
 .book-kicker {
@@ -971,6 +1123,16 @@ dialog.tribute-preview:not([open]) {
 .book-signature {
   color: #796735;
   margin-top: 28px;
+}
+.book-page-star-link {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 14px;
+  color: #8d7130;
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+  text-underline-offset: 4px;
+  text-transform: uppercase;
 }
 .book-page-footer {
   display: flex;
@@ -1019,8 +1181,11 @@ dialog.tribute-preview:not([open]) {
 .book-exit {
   position: relative;
   z-index: 1;
-  display: block;
-  width: max-content;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: fit-content;
   margin: 30px auto;
   color: var(--gold);
   font: 10px var(--mono);
@@ -1077,6 +1242,16 @@ dialog.tribute-preview:not([open]) {
   .sky-content {
     grid-template-columns: 0.8fr 1fr;
     gap: 4vw;
+  }
+  .sky-top {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 12px 0;
+  }
+  .sky-top .sky-search {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
   }
   .book-host {
     min-height: 400px;
@@ -1229,6 +1404,16 @@ dialog.tribute-preview:not([open]) {
   }
   .sky-bottom {
     font-size: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding-top: 18px;
+  }
+  .sky-bottom [role='status'] {
+    flex: 1 1 100%;
+    order: 5;
+  }
+  .sky-zoom {
+    margin-left: auto;
   }
   .reader {
     padding-inline: 16px;
@@ -1243,6 +1428,14 @@ dialog.tribute-preview:not([open]) {
   }
   .reader-layout-switch {
     justify-self: start;
+  }
+  .reader-tools {
+    display: grid;
+    align-items: start;
+    gap: 14px;
+  }
+  .reader-tools .book-search {
+    width: 100%;
   }
   .book-host {
     height: 62vh;
@@ -1265,9 +1458,6 @@ dialog.tribute-preview:not([open]) {
   }
   .book-controls span {
     font-size: 8px;
-  }
-  .book-search {
-    margin-bottom: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

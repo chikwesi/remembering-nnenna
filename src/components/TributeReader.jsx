@@ -23,6 +23,13 @@ function makePage(tribute, index, count) {
   const relationship = document.createElement('span');
   relationship.textContent = tribute.relationship || 'In remembrance';
   signature.append(name, relationship);
+  let starLink = null;
+  if (tribute.candle_id) {
+    starLink = document.createElement('a');
+    starLink.className = 'book-page-star-link';
+    starLink.href = `#sky/${encodeURIComponent(tributeId(tribute))}`;
+    starLink.textContent = 'Find this star in the sky';
+  }
   const footer = document.createElement('div');
   footer.className = 'book-page-footer';
   const title = document.createElement('span');
@@ -30,7 +37,9 @@ function makePage(tribute, index, count) {
   const number = document.createElement('span');
   number.textContent = `${String(index + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
   footer.append(title, number);
-  content.append(kicker, quote, signature, footer);
+  content.append(kicker, quote, signature);
+  if (starLink) content.append(starLink);
+  content.append(footer);
   page.append(content);
   return page;
 }
@@ -46,12 +55,12 @@ function makeClosingPage() {
   return page;
 }
 
-export function TributeReader({ tributes, initialId }) {
+export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
   const hostRef = useRef(null);
   const flip = useRef(null);
   const [page, setPage] = useState(0);
   const [mode, setMode] = useState('landscape');
-  const [layout, setLayout] = useState('book');
+  const [layout, setLayout] = useState(initialLayout);
   const [ready, setReady] = useState(false);
   const [search, setSearch] = useState('');
   const query = search.trim().toLocaleLowerCase();
@@ -93,7 +102,7 @@ export function TributeReader({ tributes, initialId }) {
       minWidth: 250,
       maxWidth: 480,
       minHeight: 380,
-      maxHeight: 640,
+      maxHeight: 720,
       maxShadowOpacity: 0.45,
       showCover: false,
       mobileScrollSupport: true,
@@ -198,32 +207,34 @@ export function TributeReader({ tributes, initialId }) {
             : 'Scroll to read every tribute in one continuous view.'}
         </p>
       </div>
-      <div className="reader-layout-switch" role="group" aria-label="Reading layout">
-        <button type="button" aria-pressed={layout === 'book'} onClick={() => setLayout('book')}>
-          Book view
-        </button>
-        <button
-          type="button"
-          aria-pressed={layout === 'continuous'}
-          onClick={() => setLayout('continuous')}
-        >
-          Continuous scroll
-        </button>
-      </div>
-      <div className="book-search">
-        <label htmlFor="tribute-search">Search approved tributes</label>
-        <input
-          id="tribute-search"
-          type="search"
-          value={search}
-          onInput={(event) => setSearch(event.currentTarget.value)}
-          placeholder="Name or words from a tribute"
-        />
-        {search && (
-          <button type="button" onClick={() => setSearch('')}>
-            Clear search
+      <div className="reader-tools">
+        <div className="reader-layout-switch" role="group" aria-label="Reading layout">
+          <button type="button" aria-pressed={layout === 'book'} onClick={() => setLayout('book')}>
+            Book view
           </button>
-        )}
+          <button
+            type="button"
+            aria-pressed={layout === 'continuous'}
+            onClick={() => setLayout('continuous')}
+          >
+            Continuous scroll
+          </button>
+        </div>
+        <div className="book-search">
+          <input
+            id="tribute-search"
+            type="search"
+            aria-label="Search approved tributes by name or words"
+            value={search}
+            onInput={(event) => setSearch(event.currentTarget.value)}
+            placeholder="Search tributes by name or words"
+          />
+          {search && (
+            <button type="button" onClick={() => setSearch('')}>
+              Clear search
+            </button>
+          )}
+        </div>
       </div>
       {visibleTributes.length ? (
         layout === 'book' ? (
@@ -262,6 +273,14 @@ export function TributeReader({ tributes, initialId }) {
                   <strong>{tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name}</strong>
                   <span>{tribute.relationship || 'In remembrance'}</span>
                 </div>
+                {tribute.candle_id && (
+                  <a
+                    className="book-page-star-link"
+                    href={`#sky/${encodeURIComponent(tributeId(tribute))}`}
+                  >
+                    Find this star in the sky
+                  </a>
+                )}
                 <div className="book-page-footer">
                   <span>Her light remains</span>
                   <span>
@@ -282,7 +301,8 @@ export function TributeReader({ tributes, initialId }) {
       )}
       <div className="book-exit">
         <a href="#tributes">Back to tributes</a>
-        <a href="#tribute-form">Write a tribute</a>
+        <a href="#candle">Write a tribute</a>
+        <a href="#sky">Open the star sky</a>
       </div>
       <ShareActions
         label="Share the tribute book"

@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { lightMemorialStar } from '../lib/memorial.js';
 import { looksLikeSpam, MAX_MESSAGE, validateTribute } from '../lib/security.js';
 
-export function CandleSection({ onLightCreated }) {
+export function CandleSection({ onLightCreated, embedded = false }) {
   const [lightStar, setLightStar] = useState(true);
   const [addTribute, setAddTribute] = useState(false);
   const [anonymous, setAnonymous] = useState(true);
@@ -15,6 +15,7 @@ export function CandleSection({ onLightCreated }) {
   const [preview, setPreview] = useState(null);
   const [pending, setPending] = useState(false);
   const formRef = useRef(null);
+  const savedCandleId = useRef(null);
   const panelRef = useRef(null);
   const panelOrigin = useRef(null);
   const [expanded, setExpanded] = useState(false);
@@ -48,6 +49,7 @@ export function CandleSection({ onLightCreated }) {
   function openTributeForm() {
     if (!panelRef.current || expanded) return;
     panelOrigin.current = panelRef.current.getBoundingClientRect();
+    setLightStar(true);
     setAddTribute(true);
     setExpanded(true);
   }
@@ -81,40 +83,41 @@ export function CandleSection({ onLightCreated }) {
     setPending(true);
     setError('');
     setStatus('');
-    let candleId = null;
+    const includeLight = lightStar || Boolean(tribute);
+    let candleId = includeLight ? savedCandleId.current : null;
+    let stage = 'light';
 
-    if (lightStar) {
-      const result = await lightMemorialStar();
-      if (result.error || !result.id) {
-        setError('Your star could not be saved. Please try again.');
-        setPending(false);
-        return;
+    try {
+      if (includeLight && !candleId) {
+        const result = await lightMemorialStar();
+        if (result.error || !result.id) throw result.error || new Error('Light was not saved.');
+        candleId = result.id;
+        savedCandleId.current = candleId;
+        onLightCreated?.(candleId);
       }
-      candleId = result.id;
-      onLightCreated?.(candleId);
-    }
 
-    if (tribute) {
-      if (!supabase) {
-        setError('The family review form is not connected yet. Your star was saved if selected.');
-        setPending(false);
-        return;
+      if (tribute) {
+        stage = 'tribute';
+        if (!supabase) throw new Error('Supabase is not configured.');
+        const { error: submitError } = await supabase
+          .from('tributes')
+          .insert({ ...tribute, candle_id: candleId, approved: false });
+        if (submitError) throw submitError;
       }
-      const { error: submitError } = await supabase
-        .from('tributes')
-        .insert({ ...tribute, candle_id: candleId, approved: false });
-      if (submitError) {
-        setError(
-          candleId
+    } catch {
+      setError(
+        stage === 'light'
+          ? 'Your star could not be saved. Please try again.'
+          : candleId
             ? 'Your star is lit, but the tribute could not be sent. Please try again.'
             : 'Your tribute could not be sent. Please try again.',
-        );
-        setPending(false);
-        return;
-      }
+      );
+      setPending(false);
+      return;
     }
 
     if (formRef.current) formRef.current.reset();
+    savedCandleId.current = null;
     setLightStar(true);
     setAnonymous(true);
     setMessageLength(0);
@@ -158,35 +161,41 @@ export function CandleSection({ onLightCreated }) {
   }
 
   return (
-    <section className="candle-section section-wrap" id="candle" data-reveal>
+    <section
+      className={`candle-section section-wrap${embedded ? ' candle-section--embedded' : ''}`}
+      id={embedded ? undefined : 'candle'}
+      data-reveal={embedded ? undefined : true}
+    >
       <form
         ref={formRef}
-        className="memorial-light-form"
+        className={`memorial-light-form${embedded ? ' memorial-light-form--embedded' : ''}`}
         onSubmit={handleSubmit}
-        aria-describedby="memorial-form-note"
+        aria-describedby={embedded ? undefined : 'memorial-form-note'}
       >
-        <div className="candle-copy">
-          <p className="eyebrow">A small gesture, held together</p>
-          <h2>
-            Light a star
-            <br />
-            <em>for her memory.</em>
-          </h2>
-          <p>
-            Add your light to the sky. If you wish, include a few words for the family to review.
-          </p>
-          <p id="memorial-form-note" className="candle-display-note">
-            Stars appear in the background as they are lit. Written tributes stay private until
-            approved.
-          </p>
-          <a className="text-button candle-sky-link" href="#sky">
-            See the full sky of lights
-          </a>
-        </div>
+        {!embedded && (
+          <div className="candle-copy">
+            <p className="eyebrow">A small gesture, held together</p>
+            <h2>
+              Light a star
+              <br />
+              <em>for her memory.</em>
+            </h2>
+            <p>
+              Add your light to the sky. If you wish, include a few words for the family to review.
+            </p>
+            <p id="memorial-form-note" className="candle-display-note">
+              Stars appear in the background as they are lit. Written tributes stay private until
+              approved.
+            </p>
+            <a className="text-button candle-sky-link" href="#sky">
+              See the full sky of lights
+            </a>
+          </div>
+        )}
 
         <div
           ref={panelRef}
-          className={`tribute-step${expanded ? ' is-expanded' : ''}`}
+          className={`tribute-step${embedded ? ' tribute-step--embedded' : ''}${expanded ? ' is-expanded' : ''}`}
           tabIndex={-1}
           aria-label="Light a star or write a tribute"
         >
@@ -207,11 +216,16 @@ export function CandleSection({ onLightCreated }) {
               <input
                 type="checkbox"
                 checked={lightStar}
+                disabled={addTribute}
                 onChange={(event) => setLightStar(event.currentTarget.checked)}
               />
               <span className="remembrance-option__copy">
                 <strong>Light a star</strong>
-                <small>Add an anonymous light to the shared sky.</small>
+                <small>
+                  {addTribute
+                    ? 'This star will be linked to your tribute.'
+                    : 'Add an anonymous light to the shared sky.'}
+                </small>
               </span>
             </label>
             <label className="remembrance-option">
@@ -224,7 +238,7 @@ export function CandleSection({ onLightCreated }) {
               />
               <span className="remembrance-option__copy">
                 <strong>Add a tribute</strong>
-                <small>Share a few words in her memory.</small>
+                <small>Share a few words in her memory; every tribute lights a star.</small>
               </span>
             </label>
           </div>
@@ -295,15 +309,7 @@ export function CandleSection({ onLightCreated }) {
             </p>
           )}
           <button className="gold-button remembrance-submit" type="submit" disabled={pending}>
-            {pending
-              ? 'Sending…'
-              : lightStar && addTribute
-                ? 'Light and send tribute'
-                : addTribute
-                  ? 'Send tribute for review'
-                  : lightStar
-                    ? 'Light a star'
-                    : 'Choose an option'}
+            {pending ? 'Sending…' : addTribute ? 'Light and send tribute' : 'Light a star'}
           </button>
         </div>
       </form>

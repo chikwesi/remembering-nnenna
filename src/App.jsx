@@ -88,9 +88,22 @@ export function App() {
     return () => context.revert();
   }, [hash]);
 
-  if (hash === '#read' || hash.startsWith('#read/'))
-    return <TributeReader tributes={tributes} initialId={hash.slice(6)} />;
-  if (hash === '#sky') return <MemorySky tributes={tributes} onLightCreated={setLightId} />;
+  if (hash === '#read' || hash.startsWith('#read/')) {
+    const readTarget = hash.slice(6);
+    const initialLayout = readTarget === 'continuous' ? 'continuous' : 'book';
+    const initialId = initialLayout === 'continuous' ? '' : readTarget;
+    return (
+      <TributeReader tributes={tributes} initialId={initialId} initialLayout={initialLayout} />
+    );
+  }
+  if (hash === '#sky' || hash.startsWith('#sky/'))
+    return (
+      <MemorySky
+        tributes={tributes}
+        initialTributeId={hash.startsWith('#sky/') ? decodeURIComponent(hash.slice(5)) : null}
+        onLightCreated={setLightId}
+      />
+    );
   if (hash === '#gallery')
     return (
       <>

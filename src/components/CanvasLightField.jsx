@@ -97,16 +97,27 @@ export function CanvasLightField({
     let width = 0;
     let height = 0;
     let lights = [];
-    let lightIds = [...AMBIENT_LIGHTS];
+    const tributeLightIds = tributes.map((tribute) => tribute.candle_id).filter(Boolean);
+    let lightIds = [...new Set([...tributeLightIds, ...AMBIENT_LIGHTS])].slice(0, DISPLAY_LIMIT);
     async function refresh() {
-      if (!supabase) return;
+      if (!supabase) {
+        lights = buildLights(lightIds, width, height);
+        if (reducedMotion) draw(0);
+        return;
+      }
       const { data, error } = await supabase
         .from('candles')
         .select('id', { count: 'exact' })
         .order('id', { ascending: false })
         .limit(DISPLAY_LIMIT);
       if (active && !error) {
-        lightIds = [...(data || []).map((light) => light.id), ...AMBIENT_LIGHTS];
+        lightIds = [
+          ...new Set([
+            ...tributeLightIds,
+            ...(data || []).map((light) => light.id),
+            ...AMBIENT_LIGHTS,
+          ]),
+        ].slice(0, DISPLAY_LIMIT);
         lights = buildLights(lightIds, width, height);
         if (reducedMotion) draw(0);
       }
@@ -131,26 +142,32 @@ export function CanvasLightField({
         if (channel) supabase?.removeChannel(channel);
       };
     let frame;
-    function selectLight(event) {
-      if (!onSelect || !tributes.length) return;
+    function findTributeAt(event) {
+      if (!onSelect || !tributes.length) return null;
       const bounds = canvas.getBoundingClientRect();
       const x = event.clientX - bounds.left;
       const y = event.clientY - bounds.top;
-      const tributeLights = lights.filter((light) =>
-        tributes.some((item) => String(item.candle_id) === String(light.id)),
-      );
-      const closest = tributeLights
-        .map((light) => ({
-          light,
-          distance: Math.hypot(
-            width / 2 + (light.x - width / 2) * zoom - x,
-            height / 2 + (light.y - height / 2) * zoom - y,
-          ),
-        }))
-        .sort((a, b) => a.distance - b.distance)[0];
-      const tribute =
-        closest && tributes.find((item) => String(item.candle_id) === String(closest.light.id));
-      if (closest && closest.distance < 28 && tribute) onSelect(tribute);
+      let nearest = null;
+      for (const light of lights) {
+        const tribute = tributes.find((item) => String(item.candle_id) === String(light.id));
+        if (!tribute) continue;
+        const distance = Math.hypot(
+          width / 2 + (light.x - width / 2) * zoom - x,
+          height / 2 + (light.y - height / 2) * zoom - y,
+        );
+        if (!nearest || distance < nearest.distance) nearest = { tribute, distance };
+      }
+      return nearest?.distance < 34 ? nearest.tribute : null;
+    }
+    function selectLight(event) {
+      const tribute = findTributeAt(event);
+      if (tribute) onSelect(tribute);
+    }
+    function updateCursor(event) {
+      canvas.style.cursor = findTributeAt(event) ? 'pointer' : 'default';
+    }
+    function resetCursor() {
+      canvas.style.cursor = 'default';
     }
 
     function resize() {
@@ -174,15 +191,20 @@ export function CanvasLightField({
         );
         lights.forEach((light, index) => {
           const tribute = tributeByLight.get(String(light.id));
-          const selected = memoryMode && String(tribute?.id) === String(selectedId);
+          const selected =
+            memoryMode &&
+            selectedId != null &&
+            tribute &&
+            String(tribute.id) === String(selectedId);
+          const hasTribute = memoryMode && Boolean(tribute);
           const offset = index * 7;
           positions[offset] = light.x;
           positions[offset + 1] = light.y;
-          positions[offset + 2] = selected ? 86 : 50;
+          positions[offset + 2] = selected ? 92 : hasTribute ? 68 : 50;
           positions[offset + 3] = light.phase;
-          positions[offset + 4] = selected ? 0.76 : 1;
-          positions[offset + 5] = selected ? 0.87 : 0.76;
-          positions[offset + 6] = selected ? 1 : 0.39;
+          positions[offset + 4] = 1;
+          positions[offset + 5] = selected ? 0.92 : hasTribute ? 0.9 : 0.76;
+          positions[offset + 6] = selected ? 1 : hasTribute ? 0.5 : 0.39;
         });
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -222,26 +244,34 @@ export function CanvasLightField({
           const y = height / 2 + (light.y - height / 2) * zoom;
           const pulse = reducedMotion ? 1 : 0.72 + Math.sin(time / 1100 + light.phase) * 0.22;
           const tribute = tributes.find((item) => String(item.candle_id) === String(light.id));
-          const activeLight = memoryMode && String(tribute?.id) === String(selectedId);
-          const glow = context.createRadialGradient(x, y, 0, x, y, (activeLight ? 42 : 24) * pulse);
+          const activeLight =
+            memoryMode &&
+            selectedId != null &&
+            tribute &&
+            String(tribute.id) === String(selectedId);
+          const hasTribute = memoryMode && Boolean(tribute);
+          const glowRadius = activeLight ? 42 : hasTribute ? 33 : 24;
+          const glow = context.createRadialGradient(x, y, 0, x, y, glowRadius * pulse);
           glow.addColorStop(
             0,
-            `rgba(${activeLight ? '200, 228, 255' : '255, 225, 132'}, ${0.84 * pulse})`,
+            `rgba(${activeLight ? '200, 228, 255' : hasTribute ? '255, 241, 174' : '255, 225, 132'}, ${0.84 * pulse})`,
           );
           glow.addColorStop(
             0.18,
-            `rgba(${activeLight ? '127, 187, 241' : '244, 173, 67'}, ${0.28 * pulse})`,
+            `rgba(${activeLight ? '127, 187, 241' : hasTribute ? '255, 202, 85' : '244, 173, 67'}, ${hasTribute ? 0.36 : 0.28 * pulse})`,
           );
           glow.addColorStop(1, 'rgba(244, 173, 67, 0)');
           context.fillStyle = glow;
           context.beginPath();
-          context.arc(x, y, (activeLight ? 42 : 24) * pulse, 0, Math.PI * 2);
+          context.arc(x, y, glowRadius * pulse, 0, Math.PI * 2);
           context.fill();
           context.fillStyle = activeLight
             ? '#e5f4ff'
-            : `rgba(255, 244, 190, ${0.82 + pulse * 0.18})`;
+            : hasTribute
+              ? `rgba(255, 250, 215, ${0.9 + pulse * 0.1})`
+              : `rgba(255, 244, 190, ${0.82 + pulse * 0.18})`;
           context.beginPath();
-          context.arc(x, y, light.radius * pulse, 0, Math.PI * 2);
+          context.arc(x, y, light.radius * pulse * (hasTribute ? 1.25 : 1), 0, Math.PI * 2);
           context.fill();
         });
       }
@@ -256,6 +286,8 @@ export function CanvasLightField({
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibilityChange);
     canvas.addEventListener('click', selectLight);
+    canvas.addEventListener('pointermove', updateCursor);
+    canvas.addEventListener('pointerleave', resetCursor);
     if (reducedMotion) draw(0);
     else frame = requestAnimationFrame(draw);
     return () => {
@@ -264,6 +296,8 @@ export function CanvasLightField({
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('click', selectLight);
+      canvas.removeEventListener('pointermove', updateCursor);
+      canvas.removeEventListener('pointerleave', resetCursor);
       window.removeEventListener('nnenna:candle-lit', handleLit);
       if (channel) supabase?.removeChannel(channel);
       if (buffer) gl?.deleteBuffer(buffer);
