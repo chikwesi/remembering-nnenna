@@ -53,24 +53,35 @@ textarea:focus-visible {
   color: #101112;
 }
 .memorial-page {
+  isolation: isolate;
   position: relative;
   min-height: 100vh;
   overflow: clip;
   background:
     radial-gradient(ellipse at 74% 13%, rgba(255, 255, 255, 0.035), transparent 42%), #101112;
 }
-.memorial-page__stars {
-  position: absolute;
+.memorial-page::before {
+  content: '';
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(10, 11, 12, 0.28);
+  backdrop-filter: blur(1px);
+}
+.memorial-page__stars {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.76;
+  opacity: 0.68;
 }
 .memorial-page > :not(.memorial-page__stars) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 .site-header {
   position: sticky;
@@ -329,7 +340,6 @@ textarea:focus-visible {
 .story-section,
 .programme-section,
 .candle-section,
-.write-section,
 .tributes {
   padding: clamp(78px, 12vw, 170px) clamp(24px, 8vw, 132px);
   border-top: 1px solid rgba(238, 234, 226, 0.12);
@@ -429,13 +439,17 @@ textarea:focus-visible {
   max-width: 550px;
 }
 .candle-section {
+  display: block;
+}
+.memorial-light-form {
   display: grid;
-  grid-template-columns: minmax(240px, 0.85fr) 1.15fr;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.85fr);
   gap: clamp(35px, 9vw, 130px);
-  align-items: center;
+  align-items: start;
 }
 .candle-copy {
-  max-width: 470px;
+  max-width: 520px;
+  padding-top: 18px;
 }
 .candle-copy > p:not(.eyebrow) {
   color: #b8b4ad;
@@ -446,66 +460,10 @@ textarea:focus-visible {
   color: #88847d !important;
   margin-top: 26px;
 }
-.candle-confirmation {
-  color: var(--gold) !important;
-}
 .text-button {
   color: var(--gold);
   text-underline-offset: 4px;
 }
-.candle-art {
-  position: relative;
-  min-height: 310px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(232, 201, 78, 0.2);
-  background: radial-gradient(ellipse, rgba(232, 201, 78, 0.11), transparent 55%);
-  overflow: hidden;
-}
-.candle-art__lights {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: clamp(12px, 2.3vw, 35px);
-  padding: 30px;
-}
-.candle-art__light {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  border-radius: 50%;
-  background: #f3d86b;
-  box-shadow:
-    0 0 5px 2px rgba(248, 217, 105, 0.65),
-    0 0 20px 5px rgba(232, 201, 78, 0.25);
-  animation: glimmer 3s ease-in-out infinite alternate;
-}
-.candle-art__light:nth-child(3n) {
-  animation-delay: -1.2s;
-}
-.candle-art__light:nth-child(4n) {
-  opacity: 0.55;
-  animation-delay: -2s;
-}
-@keyframes glimmer {
-  to {
-    opacity: 0.38;
-    transform: scale(0.8);
-  }
-}
-.candle-art__controls {
-  position: absolute;
-  z-index: 2;
-  bottom: 18px;
-  left: 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.candle-art__controls button,
 .sky-light-button {
   border: 1px solid var(--gold);
   background: var(--gold);
@@ -516,35 +474,55 @@ textarea:focus-visible {
   text-transform: uppercase;
   cursor: pointer;
 }
-.candle-art__controls button:disabled {
-  opacity: 0.55;
-  cursor: wait;
+.tribute-step {
+  min-width: 0;
+  padding: clamp(22px, 3vw, 38px);
+  border: 1px solid var(--line);
+  background: rgba(18, 19, 20, 0.76);
+  backdrop-filter: blur(8px);
 }
-.candle-art__count {
+.tribute-step h3 {
+  margin: 0 0 22px;
+  font: 400 clamp(24px, 2.7vw, 36px)/1.12 var(--serif);
+}
+.tribute-step.is-expanded {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(28px, 7vh, 76px) clamp(22px, 7vw, 110px);
+  border: 0;
+  background: rgba(13, 14, 15, 0.97);
+  backdrop-filter: blur(18px);
+}
+.tribute-step.is-expanded > :not(.tribute-step__close) {
+  width: min(100%, 760px);
+}
+.tribute-step.is-expanded > .eyebrow {
+  margin: 24px 0 0;
+}
+.tribute-step.is-expanded h3 {
+  margin-bottom: 14px;
+  font-size: clamp(32px, 5vw, 58px);
+}
+.tribute-step__close {
+  align-self: flex-end;
+  width: auto;
+  border: 0;
+  border-bottom: 1px solid rgba(238, 234, 226, 0.4);
+  padding: 5px 0;
+  background: transparent;
   color: var(--paper);
-  font: 11px var(--mono);
+  font: 10px var(--mono);
   letter-spacing: 0.08em;
-}
-.candle-art__error {
-  position: absolute;
-  left: 18px;
-  bottom: 70px;
-  color: #f1a99e;
-  font-size: 12px;
-}
-.write-section {
-  display: grid;
-  grid-template-columns: 0.75fr 1fr;
-  gap: clamp(40px, 10vw, 145px);
-  align-items: start;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 .form-intro {
   max-width: 430px;
 }
-.form-intro h2 {
-  font-size: clamp(36px, 4.5vw, 62px);
-}
-.form-intro > p:last-child,
 .form-note {
   color: var(--muted);
 }
@@ -565,14 +543,56 @@ textarea:focus-visible {
   gap: 18px;
   margin-top: 24px;
 }
-.tribute-form label {
+.remembrance-options {
+  display: grid;
+  gap: 10px;
+}
+.remembrance-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.remembrance-option input {
+  margin: 3px 0 0;
+  accent-color: var(--gold);
+}
+.remembrance-option__copy {
+  display: grid;
+  gap: 5px;
+}
+.remembrance-option__copy strong {
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 500;
+}
+.remembrance-option__copy small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.tribute-step.is-expanded .remembrance-option__copy small {
+  font-size: 13px;
+}
+.tribute-form-fields {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+.tribute-form-fields label {
   display: grid;
   gap: 8px;
   color: #c4c0b9;
   font-size: 12px;
 }
-.tribute-form input,
-.tribute-form textarea,
+.tribute-form-fields label > span {
+  display: inline;
+  color: var(--muted);
+}
+.tribute-form-fields input,
+.tribute-form-fields textarea,
 .book-search input,
 .sky-search input {
   width: 100%;
@@ -584,12 +604,12 @@ textarea:focus-visible {
   color: var(--paper);
   outline: none;
 }
-.tribute-form input:focus,
-.tribute-form textarea:focus,
+.tribute-form-fields input:focus,
+.tribute-form-fields textarea:focus,
 .book-search input:focus {
   border-color: var(--gold);
 }
-.tribute-form textarea {
+.tribute-form-fields textarea {
   min-height: 145px;
   resize: vertical;
 }
@@ -601,6 +621,9 @@ textarea:focus-visible {
 .anonymous-choice input {
   width: auto;
   accent-color: var(--gold);
+}
+.tribute-form-fields .anonymous-choice input {
+  width: auto;
 }
 .form-footer {
   display: flex;
@@ -616,6 +639,9 @@ textarea:focus-visible {
   padding: 12px;
   border-left: 2px solid var(--gold);
   color: var(--gold);
+}
+.remembrance-submit {
+  margin-top: 18px;
 }
 .honeypot {
   position: absolute !important;
@@ -1036,11 +1062,13 @@ dialog.tribute-preview:not([open]) {
   .hero-portrait {
     width: 100%;
   }
-  .story-section__grid,
-  .write-section {
+  .story-section__grid {
     gap: 45px;
   }
   .candle-section {
+    padding-block: 84px;
+  }
+  .memorial-light-form {
     gap: 35px;
   }
   .tribute-grid {
@@ -1113,7 +1141,6 @@ dialog.tribute-preview:not([open]) {
   .story-section,
   .programme-section,
   .candle-section,
-  .write-section,
   .tributes {
     padding: 72px 22px;
   }
@@ -1121,8 +1148,7 @@ dialog.tribute-preview:not([open]) {
     margin-bottom: 35px;
   }
   .story-section__grid,
-  .write-section,
-  .candle-section {
+  .memorial-light-form {
     grid-template-columns: 1fr;
   }
   .story-section__lead {
@@ -1155,11 +1181,11 @@ dialog.tribute-preview:not([open]) {
   .programme-item__detail h3 {
     font-size: 21px;
   }
-  .candle-art {
-    min-height: 270px;
+  .candle-copy {
+    padding-top: 0;
   }
-  .write-section {
-    gap: 32px;
+  .tribute-step {
+    padding: 22px;
   }
   .section-heading {
     align-items: start;

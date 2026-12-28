@@ -9,7 +9,6 @@ import { Story } from './components/Story.jsx';
 import { ServiceDetails } from './components/ServiceDetails.jsx';
 import { CandleSection } from './components/CandleSection.jsx';
 import { Tributes } from './components/Tributes.jsx';
-import { TributeForm } from './components/TributeForm.jsx';
 import { PhotoPage } from './components/PhotoPage.jsx';
 import { MemorySky } from './components/MemorySky.jsx';
 import { TributeReader } from './components/TributeReader.jsx';
@@ -58,20 +57,32 @@ export function App() {
       gsap.utils.toArray('[data-reveal]').forEach((section) => {
         gsap.fromTo(
           section,
-          { autoAlpha: 0, y: 20 },
+          { autoAlpha: 0 },
           {
             autoAlpha: 1,
-            y: 0,
             duration: 0.8,
             ease: 'power2.out',
             scrollTrigger: { trigger: section, start: 'top 88%', once: true },
           },
         );
       });
-      gsap.to('.memorial-page__stars', {
-        yPercent: 6,
-        ease: 'none',
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+      gsap.utils.toArray('[data-reveal]').forEach((section) => {
+        const details = section.querySelectorAll(
+          '.programme-item, .tribute-card, .candle-copy, .tribute-step, .story-section__quote',
+        );
+        if (!details.length) return;
+        gsap.fromTo(
+          details,
+          { autoAlpha: 0, y: 14 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.55,
+            stagger: 0.1,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: section, start: 'top 80%', once: true },
+          },
+        );
       });
     }, root);
     return () => context.revert();
@@ -79,7 +90,7 @@ export function App() {
 
   if (hash === '#read' || hash.startsWith('#read/'))
     return <TributeReader tributes={tributes} initialId={hash.slice(6)} />;
-  if (hash === '#candle') return <MemorySky tributes={tributes} onLightCreated={setLightId} />;
+  if (hash === '#sky') return <MemorySky tributes={tributes} onLightCreated={setLightId} />;
   if (hash === '#gallery')
     return (
       <>
@@ -96,8 +107,7 @@ export function App() {
         <Hero />
         <Story />
         <ServiceDetails />
-        <CandleSection onLightCreated={setLightId} />
-        <TributeForm lightId={lightId} />
+        <CandleSection lightId={lightId} onLightCreated={setLightId} />
         <Tributes tributes={tributes} />
       </main>
       <footer className="site-footer">

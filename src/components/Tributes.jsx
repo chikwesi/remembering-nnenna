@@ -5,7 +5,7 @@ import { tributeId } from '../lib/tributes.js';
 export function Tributes({ tributes }) {
   const [shown, setShown] = useState(3);
   return (
-    <section className="tributes section-wrap" id="tributes">
+    <section className="tributes section-wrap" id="tributes" data-reveal>
       <div className="section-heading">
         <div>
           <p className="eyebrow">Shared in remembrance</p>
