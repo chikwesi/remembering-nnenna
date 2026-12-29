@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js';
 const DISPLAY_LIMIT = 160;
 const EMPTY_TRIBUTES = [];
 let channelSerial = 0;
-const AMBIENT_LIGHTS = Array.from({ length: 24 }, (_, index) => `ambient-${index + 1}`);
+const AMBIENT_LIGHTS = [];
 
 function random(seed) {
   const value = Math.sin(seed * 12.9898) * 43758.5453;
