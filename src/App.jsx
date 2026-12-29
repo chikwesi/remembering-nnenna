@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useHomeMotion } from './lib/homeMotion.js';
 import { supabase } from './lib/supabase.js';
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
@@ -12,8 +11,6 @@ import { PhotoPage } from './components/PhotoPage.jsx';
 import { MemorySky } from './components/MemorySky.jsx';
 import { TributeReader } from './components/TributeReader.jsx';
 import { CanvasLightField } from './components/CanvasLightField.jsx';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const [tributes, setTributes] = useState([]);
@@ -68,44 +65,7 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const root = document.querySelector('.memorial-page');
-    if (!root) return;
-    const context = gsap.context(() => {
-      gsap.utils.toArray('[data-reveal]').forEach((section) => {
-        gsap.fromTo(
-          section,
-          { autoAlpha: 0 },
-          {
-            autoAlpha: 1,
-            duration: 0.8,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: section, start: 'top 88%', once: true },
-          },
-        );
-      });
-      gsap.utils.toArray('[data-reveal]').forEach((section) => {
-        const details = section.querySelectorAll(
-          '.programme-item, .tribute-card, .candle-copy, .tribute-step, .story-section__quote',
-        );
-        if (!details.length) return;
-        gsap.fromTo(
-          details,
-          { autoAlpha: 0, y: 14 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.55,
-            stagger: 0.1,
-            ease: 'power2.out',
-            scrollTrigger: { trigger: section, start: 'top 80%', once: true },
-          },
-        );
-      });
-    }, root);
-    return () => context.revert();
-  }, [hash]);
+  useHomeMotion(!/^#(read|sky)(\/|$)/.test(hash) && hash !== '#gallery');
 
   if (hash === '#read' || hash.startsWith('#read/')) {
     const readTarget = hash.slice(6);
