@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { supabase } from './lib/supabase.js';
-import { sampleTributes } from './lib/tributes.js';
 import { Header } from './components/Header.jsx';
 import { Hero } from './components/Hero.jsx';
 import { Story } from './components/Story.jsx';
@@ -17,8 +16,11 @@ import { CanvasLightField } from './components/CanvasLightField.jsx';
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
-  const [tributes, setTributes] = useState(sampleTributes);
+  const [tributes, setTributes] = useState([]);
   const [tributesLoaded, setTributesLoaded] = useState(!supabase);
+  const [tributeError, setTributeError] = useState(
+    supabase ? '' : 'Tributes are unavailable because the database is not configured.',
+  );
   const [hash, setHash] = useState(location.hash);
   const [lightId, setLightId] = useState(null);
 
@@ -34,7 +36,7 @@ export function App() {
     requestAnimationFrame(() => window.dispatchEvent(new Event('nnenna:write-tribute')));
   }, [hash]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!supabase) return;
     let active = true;
     const refresh = async (initial = false) => {
@@ -44,18 +46,22 @@ export function App() {
           .select('id,name,relationship,message,created_at,anonymous,candle_id')
           .eq('approved', true)
           .order('created_at', { ascending: false });
-        if (active && !error && data) setTributes(data);
+        if (error) throw error;
+        if (active) {
+          setTributes(data || []);
+          setTributeError('');
+        }
       } catch {
-        // Keep the local sample set if Supabase is temporarily unavailable.
+        if (active) setTributeError('Tributes could not be loaded. Please refresh to try again.');
       } finally {
         if (active && initial) setTributesLoaded(true);
       }
     };
+    refresh(true);
     const channel = supabase
       .channel('memorial-approved-tributes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tributes' }, refresh)
       .subscribe();
-    refresh(true);
     return () => {
       active = false;
       supabase.removeChannel(channel);
@@ -105,11 +111,11 @@ export function App() {
     const readTarget = hash.slice(6);
     const initialLayout = readTarget === 'continuous' ? 'continuous' : 'book';
     const initialId = initialLayout === 'continuous' ? '' : readTarget;
-    if (!tributesLoaded) {
+    if (!tributesLoaded || tributeError) {
       return (
         <main className="reader">
           <p className="book-empty" role="status">
-            Opening the tribute book…
+            {tributeError || 'Opening the tribute book…'}
           </p>
         </main>
       );
@@ -135,23 +141,25 @@ export function App() {
     );
 
   return (
-    <div className="memorial-page" id="top">
+    <>
       <CanvasLightField className="memorial-page__stars" />
-      <Header />
-      <main>
-        <Hero />
-        <Story />
-        <ServiceDetails />
-        <CandleSection lightId={lightId} onLightCreated={setLightId} />
-        <Tributes tributes={tributes} />
-      </main>
-      <footer className="site-footer">
-        <span>In loving memory of Mrs Nnenna Ugwuji Akani Uwa</span>
-        <div className="site-footer__links">
-          <a href="#read">Read the tribute book</a>
-          <a href="#sky">Open the star sky</a>
-        </div>
-      </footer>
-    </div>
+      <div className="memorial-page" id="top">
+        <Header />
+        <main>
+          <Hero />
+          <Story />
+          <ServiceDetails />
+          <CandleSection lightId={lightId} onLightCreated={setLightId} />
+          <Tributes tributes={tributes} loading={!tributesLoaded} error={tributeError} />
+        </main>
+        <footer className="site-footer">
+          <span>In loving memory of Mrs Nnenna Ugwuji Akani Uwa</span>
+          <div className="site-footer__links">
+            <a href="#read">Read the tribute book</a>
+            <a href="#sky">Open the star sky</a>
+          </div>
+        </footer>
+      </div>
+    </>
   );
 }

@@ -53,12 +53,10 @@ textarea:focus-visible {
   color: #101112;
 }
 .memorial-page {
-  isolation: isolate;
   position: relative;
   min-height: 100vh;
-  overflow: clip;
-  background:
-    radial-gradient(ellipse at 74% 13%, rgba(255, 255, 255, 0.035), transparent 42%), #101112;
+  overflow-x: clip;
+  background: transparent;
 }
 .memorial-page::before {
   content: '';
@@ -67,7 +65,6 @@ textarea:focus-visible {
   z-index: 1;
   pointer-events: none;
   background: rgba(10, 11, 12, 0.28);
-  backdrop-filter: blur(1px);
 }
 .memorial-page__stars {
   display: block;

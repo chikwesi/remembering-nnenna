@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { supabase } from '../lib/supabase.js';
 
 const DISPLAY_LIMIT = 160;
+const EMPTY_TRIBUTES = [];
 let channelSerial = 0;
 const AMBIENT_LIGHTS = Array.from({ length: 24 }, (_, index) => `ambient-${index + 1}`);
 
@@ -25,65 +26,9 @@ function buildLights(ids, width, height) {
   });
 }
 
-function createProgram(gl) {
-  const vertex = gl.createShader(gl.VERTEX_SHADER);
-  gl.shaderSource(
-    vertex,
-    `attribute vec2 a_point;
-    attribute float a_size;
-    attribute float a_phase;
-    attribute vec3 a_color;
-    uniform vec2 u_resolution;
-    uniform float u_time;
-    uniform float u_zoom;
-    uniform float u_pixel_ratio;
-    varying float v_pulse;
-    varying vec3 v_color;
-    void main() {
-      vec2 center = u_resolution * 0.5;
-      vec2 point = center + (a_point - center) * u_zoom;
-      vec2 clip = point / u_resolution * 2.0 - 1.0;
-      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
-      gl_PointSize = a_size * u_pixel_ratio;
-      v_pulse = 0.82 + 0.18 * sin(u_time * 0.001 + a_phase);
-      v_color = a_color;
-    }`,
-  );
-  gl.compileShader(vertex);
-
-  const fragment = gl.createShader(gl.FRAGMENT_SHADER);
-  gl.shaderSource(
-    fragment,
-    `precision mediump float;
-    varying float v_pulse;
-    varying vec3 v_color;
-    void main() {
-      float distanceFromCenter = length(gl_PointCoord - vec2(0.5)) * 2.0;
-      float core = 1.0 - smoothstep(0.02, 0.2, distanceFromCenter);
-      float halo = 1.0 - smoothstep(0.1, 1.0, distanceFromCenter);
-      float alpha = (core * 0.9 + halo * 0.28) * v_pulse;
-      if (alpha < 0.02) discard;
-      gl_FragColor = vec4(v_color, alpha);
-    }`,
-  );
-  gl.compileShader(fragment);
-
-  const program = gl.createProgram();
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program);
-    return null;
-  }
-  return program;
-}
-
 export function CanvasLightField({
   className = '',
-  tributes = [],
+  tributes = EMPTY_TRIBUTES,
   onSelect,
   selectedId,
   zoom = 1,
@@ -91,7 +36,7 @@ export function CanvasLightField({
 }) {
   const canvasRef = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = 0;
@@ -102,51 +47,43 @@ export function CanvasLightField({
     async function refresh() {
       if (!supabase) {
         lights = buildLights(lightIds, width, height);
-        if (reducedMotion) draw(0);
+        if (active) draw(0, false);
         return;
       }
-      const { data, error } = await supabase
-        .from('candles')
-        .select('id', { count: 'exact' })
-        .order('id', { ascending: false })
-        .limit(DISPLAY_LIMIT);
-      if (active && !error) {
-        lightIds = [
-          ...new Set([
-            ...tributeLightIds,
-            ...(data || []).map((light) => light.id),
-            ...AMBIENT_LIGHTS,
-          ]),
-        ].slice(0, DISPLAY_LIMIT);
-        lights = buildLights(lightIds, width, height);
-        if (reducedMotion) draw(0);
+      try {
+        const { data, error } = await supabase
+          .from('candles')
+          .select('id', { count: 'exact' })
+          .order('id', { ascending: false })
+          .limit(DISPLAY_LIMIT);
+        if (active && !error) {
+          lightIds = [
+            ...new Set([
+              ...tributeLightIds,
+              ...(data || []).map((light) => light.id),
+              ...AMBIENT_LIGHTS,
+            ]),
+          ].slice(0, DISPLAY_LIMIT);
+          lights = buildLights(lightIds, width, height);
+          if (active) draw(0, false);
+        }
+      } catch (error) {
+        console.warn('Could not refresh memorial lights; keeping the visible sky.', error);
       }
     }
-    refresh();
     const handleLit = () => refresh();
     window.addEventListener('nnenna:candle-lit', handleLit);
-    const channel = supabase
-      ?.channel(`memorial-light-field-${++channelSerial}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'candles' }, refresh)
-      .subscribe();
+    let channel;
 
     const canvas = canvasRef.current;
-    // Safari and iOS browsers share WebKit; use its stable 2D canvas path
-    // instead of relying on WebGL point rendering across GPU/low-power modes.
-    const userAgent = navigator.userAgent;
-    const isWebKit =
-      /iPhone|iPad|iPod/i.test(userAgent) ||
-      (/AppleWebKit/i.test(userAgent) && !/Chrome|Chromium|Edg|OPR/i.test(userAgent));
-    const gl = isWebKit ? null : canvas?.getContext('webgl', { alpha: true, antialias: true });
-    const context = gl ? null : canvas?.getContext('2d');
-    const program = gl ? createProgram(gl) : null;
-    const buffer = gl?.createBuffer();
-    if (!canvas || (!context && (!gl || !program || !buffer)))
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) {
       return () => {
         active = false;
         window.removeEventListener('nnenna:candle-lit', handleLit);
         if (channel) supabase?.removeChannel(channel);
       };
+    }
     let frame;
     function findTributeAt(event) {
       if (!onSelect || !tributes.length) return null;
@@ -184,72 +121,18 @@ export function CanvasLightField({
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       if (context) context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+
       lights = buildLights(lightIds, width, height);
-      if (reducedMotion) draw(0);
+      draw(0, false);
     }
-    function draw(time) {
+    function draw(time, animate = true) {
       if (!active) return;
-      if (gl && program && buffer) {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        const positions = new Float32Array(lights.length * 7);
-        const tributeByLight = new Map(
-          tributes.map((tribute) => [String(tribute.candle_id), tribute]),
-        );
-        lights.forEach((light, index) => {
-          const tribute = tributeByLight.get(String(light.id));
-          const selected =
-            memoryMode &&
-            selectedId != null &&
-            tribute &&
-            String(tribute.id) === String(selectedId);
-          const hasTribute = memoryMode && Boolean(tribute);
-          const offset = index * 7;
-          positions[offset] = light.x;
-          positions[offset + 1] = light.y;
-          positions[offset + 2] = selected ? 92 : hasTribute ? 72 : 46;
-          positions[offset + 3] = light.phase;
-          positions[offset + 4] = selected ? 0.9 : hasTribute ? 1 : 0.72;
-          positions[offset + 5] = selected ? 0.96 : hasTribute ? 0.82 : 0.52;
-          positions[offset + 6] = selected ? 1 : hasTribute ? 0.4 : 0.2;
-        });
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-        gl.useProgram(program);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
-        const stride = 7 * Float32Array.BYTES_PER_ELEMENT;
-        const attributes = [
-          ['a_point', 2, 0],
-          ['a_size', 1, 2],
-          ['a_phase', 1, 3],
-          ['a_color', 3, 4],
-        ];
-        for (const [name, size, offset] of attributes) {
-          const location = gl.getAttribLocation(program, name);
-          gl.enableVertexAttribArray(location);
-          gl.vertexAttribPointer(
-            location,
-            size,
-            gl.FLOAT,
-            false,
-            stride,
-            offset * Float32Array.BYTES_PER_ELEMENT,
-          );
-        }
-        gl.uniform2f(gl.getUniformLocation(program, 'u_resolution'), width, height);
-        gl.uniform1f(gl.getUniformLocation(program, 'u_time'), reducedMotion ? 0 : time);
-        gl.uniform1f(gl.getUniformLocation(program, 'u_zoom'), zoom);
-        gl.uniform1f(gl.getUniformLocation(program, 'u_pixel_ratio'), ratio);
-        gl.drawArrays(gl.POINTS, 0, lights.length);
-      } else if (context) {
+      try {
         context.clearRect(0, 0, width, height);
         lights.forEach((light) => {
           const x = width / 2 + (light.x - width / 2) * zoom;
           const y = height / 2 + (light.y - height / 2) * zoom;
-          const pulse = reducedMotion ? 1 : 0.72 + Math.sin(time / 1100 + light.phase) * 0.22;
+          const pulse = reducedMotion ? 1 : 0.82 + Math.sin(time / 1000 + light.phase) * 0.18;
           const tribute = tributes.find((item) => String(item.candle_id) === String(light.id));
           const activeLight =
             memoryMode &&
@@ -257,36 +140,28 @@ export function CanvasLightField({
             tribute &&
             String(tribute.id) === String(selectedId);
           const hasTribute = memoryMode && Boolean(tribute);
-          const glowRadius = activeLight ? 42 : hasTribute ? 33 : 20;
-          const glow = context.createRadialGradient(x, y, 0, x, y, glowRadius * pulse);
-          glow.addColorStop(
-            0,
-            `rgba(${activeLight ? '200, 228, 255' : hasTribute ? '255, 241, 174' : '255, 213, 150'}, ${
-              (hasTribute || activeLight ? 0.84 : 0.5) * pulse
-            })`,
-          );
-          glow.addColorStop(
-            0.18,
-            `rgba(${activeLight ? '127, 187, 241' : hasTribute ? '255, 202, 85' : '244, 173, 67'}, ${
-              hasTribute ? 0.36 : 0.18 * pulse
-            })`,
-          );
-          glow.addColorStop(1, 'rgba(244, 173, 67, 0)');
+          const glowRadius = activeLight ? 46 : hasTribute ? 36 : 23;
+          const color = activeLight
+            ? '230, 245, 255'
+            : hasTribute
+              ? '255, 209, 102'
+              : '184, 133, 51';
+          const glow = context.createRadialGradient(x, y, 0, x, y, glowRadius);
+          glow.addColorStop(0, `rgba(${color}, ${pulse})`);
+          glow.addColorStop(0.1, `rgba(${color}, ${0.82 * pulse})`);
+          glow.addColorStop(0.2, `rgba(${color}, ${0.27 * pulse})`);
+          glow.addColorStop(0.55, `rgba(${color}, ${0.13 * pulse})`);
+          glow.addColorStop(1, `rgba(${color}, 0)`);
           context.fillStyle = glow;
           context.beginPath();
-          context.arc(x, y, glowRadius * pulse, 0, Math.PI * 2);
-          context.fill();
-          context.fillStyle = activeLight
-            ? '#e5f4ff'
-            : hasTribute
-              ? `rgba(255, 250, 215, ${0.9 + pulse * 0.1})`
-              : `rgba(255, 231, 180, ${0.56 + pulse * 0.12})`;
-          context.beginPath();
-          context.arc(x, y, light.radius * pulse * (hasTribute ? 1.25 : 1), 0, Math.PI * 2);
+          context.arc(x, y, glowRadius, 0, Math.PI * 2);
           context.fill();
         });
+      } catch (error) {
+        console.warn('Could not draw memorial lights.', error);
+        return;
       }
-      if (!reducedMotion && !document.hidden) frame = requestAnimationFrame(draw);
+      if (animate && !reducedMotion && !document.hidden) frame = requestAnimationFrame(draw);
     }
     function onVisibilityChange() {
       if (document.hidden) cancelAnimationFrame(frame);
@@ -294,6 +169,15 @@ export function CanvasLightField({
       else draw(0);
     }
     resize();
+    try {
+      channel = supabase
+        ?.channel(`memorial-light-field-${++channelSerial}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'candles' }, refresh)
+        .subscribe();
+    } catch (error) {
+      console.warn('Live light updates unavailable; keeping the visible sky.', error);
+    }
+    refresh();
     window.addEventListener('resize', resize);
     const resizeObserver =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
@@ -315,8 +199,6 @@ export function CanvasLightField({
       canvas.removeEventListener('pointerleave', resetCursor);
       window.removeEventListener('nnenna:candle-lit', handleLit);
       if (channel) supabase?.removeChannel(channel);
-      if (buffer) gl?.deleteBuffer(buffer);
-      if (program) gl?.deleteProgram(program);
     };
   }, [onSelect, tributes, selectedId, zoom, memoryMode]);
 

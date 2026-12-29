@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { CanvasLightField } from './CanvasLightField.jsx';
 import { CandleSection } from './CandleSection.jsx';
 import { lightMemorialStar } from '../lib/memorial.js';
 import { supabase } from '../lib/supabase.js';
 
 export function MemorySky({ tributes, onLightCreated, initialTributeId }) {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(null);
   const [writing, setWriting] = useState(false);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
@@ -45,14 +45,18 @@ export function MemorySky({ tributes, onLightCreated, initialTributeId }) {
     }
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     async function refresh() {
       if (!supabase) return;
-      const { count: total } = await supabase
-        .from('candles')
-        .select('*', { count: 'exact', head: true });
-      if (active) setCount(total ?? 0);
+      try {
+        const { count: total, error } = await supabase
+          .from('candles')
+          .select('*', { count: 'exact', head: true });
+        if (active && !error && total != null) setCount(total);
+      } catch (error) {
+        console.warn('Could not refresh the memorial light count.', error);
+      }
     }
     refresh();
     const timer = setInterval(refresh, 30000);
@@ -103,7 +107,8 @@ export function MemorySky({ tributes, onLightCreated, initialTributeId }) {
           </h1>
           <p className="sky-meta">61 years of light · 2026</p>
           <p className="sky-count">
-            {count.toLocaleString()} lights · {tributes.length} tributes
+            {count == null ? 'A sky of remembrance' : `${count.toLocaleString()} lights`} ·{' '}
+            {tributes.length} tributes
           </p>
           {matches.length > 0 && (
             <div className="sky-results" aria-label="Tribute search results">

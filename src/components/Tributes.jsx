@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { TributeCard } from './TributeCard.jsx';
 import { tributeId } from '../lib/tributes.js';
 
-export function Tributes({ tributes }) {
+export function Tributes({ tributes, loading = false, error = '' }) {
   const [shown, setShown] = useState(3);
   return (
     <section className="tributes section-wrap" id="tributes" data-reveal>
@@ -23,7 +23,9 @@ export function Tributes({ tributes }) {
           ))}
         </div>
       ) : (
-        <p className="book-empty">The first approved tributes will appear here.</p>
+        <p className="book-empty">
+          {loading ? 'Loading tributes…' : error || 'The first approved tributes will appear here.'}
+        </p>
       )}
       <div className="center-action">
         {tributes.length > 0 && (
