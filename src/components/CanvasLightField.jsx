@@ -200,11 +200,11 @@ export function CanvasLightField({
           const offset = index * 7;
           positions[offset] = light.x;
           positions[offset + 1] = light.y;
-          positions[offset + 2] = selected ? 92 : hasTribute ? 68 : 50;
+          positions[offset + 2] = selected ? 92 : hasTribute ? 72 : 46;
           positions[offset + 3] = light.phase;
-          positions[offset + 4] = 1;
-          positions[offset + 5] = selected ? 0.92 : hasTribute ? 0.9 : 0.76;
-          positions[offset + 6] = selected ? 1 : hasTribute ? 0.5 : 0.39;
+          positions[offset + 4] = selected ? 0.9 : hasTribute ? 1 : 0.72;
+          positions[offset + 5] = selected ? 0.96 : hasTribute ? 0.82 : 0.52;
+          positions[offset + 6] = selected ? 1 : hasTribute ? 0.4 : 0.2;
         });
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
@@ -250,15 +250,19 @@ export function CanvasLightField({
             tribute &&
             String(tribute.id) === String(selectedId);
           const hasTribute = memoryMode && Boolean(tribute);
-          const glowRadius = activeLight ? 42 : hasTribute ? 33 : 24;
+          const glowRadius = activeLight ? 42 : hasTribute ? 33 : 20;
           const glow = context.createRadialGradient(x, y, 0, x, y, glowRadius * pulse);
           glow.addColorStop(
             0,
-            `rgba(${activeLight ? '200, 228, 255' : hasTribute ? '255, 241, 174' : '255, 225, 132'}, ${0.84 * pulse})`,
+            `rgba(${activeLight ? '200, 228, 255' : hasTribute ? '255, 241, 174' : '255, 213, 150'}, ${
+              (hasTribute || activeLight ? 0.84 : 0.5) * pulse
+            })`,
           );
           glow.addColorStop(
             0.18,
-            `rgba(${activeLight ? '127, 187, 241' : hasTribute ? '255, 202, 85' : '244, 173, 67'}, ${hasTribute ? 0.36 : 0.28 * pulse})`,
+            `rgba(${activeLight ? '127, 187, 241' : hasTribute ? '255, 202, 85' : '244, 173, 67'}, ${
+              hasTribute ? 0.36 : 0.18 * pulse
+            })`,
           );
           glow.addColorStop(1, 'rgba(244, 173, 67, 0)');
           context.fillStyle = glow;
@@ -269,7 +273,7 @@ export function CanvasLightField({
             ? '#e5f4ff'
             : hasTribute
               ? `rgba(255, 250, 215, ${0.9 + pulse * 0.1})`
-              : `rgba(255, 244, 190, ${0.82 + pulse * 0.18})`;
+              : `rgba(255, 231, 180, ${0.56 + pulse * 0.12})`;
           context.beginPath();
           context.arc(x, y, light.radius * pulse * (hasTribute ? 1.25 : 1), 0, Math.PI * 2);
           context.fill();

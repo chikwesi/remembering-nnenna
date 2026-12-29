@@ -18,6 +18,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const [tributes, setTributes] = useState(sampleTributes);
+  const [tributesLoaded, setTributesLoaded] = useState(!supabase);
   const [hash, setHash] = useState(location.hash);
   const [lightId, setLightId] = useState(null);
 
@@ -30,19 +31,25 @@ export function App() {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    const refresh = async () => {
-      const { data, error } = await supabase
-        .from('tributes')
-        .select('id,name,relationship,message,created_at,anonymous,candle_id')
-        .eq('approved', true)
-        .order('created_at', { ascending: false });
-      if (active && !error && data) setTributes(data);
+    const refresh = async (initial = false) => {
+      try {
+        const { data, error } = await supabase
+          .from('tributes')
+          .select('id,name,relationship,message,created_at,anonymous,candle_id')
+          .eq('approved', true)
+          .order('created_at', { ascending: false });
+        if (active && !error && data) setTributes(data);
+      } catch {
+        // Keep the local sample set if Supabase is temporarily unavailable.
+      } finally {
+        if (active && initial) setTributesLoaded(true);
+      }
     };
     const channel = supabase
       .channel('memorial-approved-tributes')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'tributes' }, refresh)
       .subscribe();
-    refresh();
+    refresh(true);
     return () => {
       active = false;
       supabase.removeChannel(channel);
@@ -92,6 +99,15 @@ export function App() {
     const readTarget = hash.slice(6);
     const initialLayout = readTarget === 'continuous' ? 'continuous' : 'book';
     const initialId = initialLayout === 'continuous' ? '' : readTarget;
+    if (!tributesLoaded) {
+      return (
+        <main className="reader">
+          <p className="book-empty" role="status">
+            Opening the tribute book…
+          </p>
+        </main>
+      );
+    }
     return (
       <TributeReader tributes={tributes} initialId={initialId} initialLayout={initialLayout} />
     );

@@ -649,31 +649,65 @@ textarea:focus-visible {
 }
 .tribute-preview {
   position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 22px;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(12px);
+  inset: 50% auto auto 50%;
+  z-index: 1000;
+  width: min(640px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88svh, 760px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: clamp(24px, 5vw, 48px);
+  color: var(--paper);
+  background: #17191a;
+  border: 1px solid rgba(232, 201, 78, 0.5);
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.72);
+}
+.tribute-preview::backdrop {
+  background: rgba(5, 6, 7, 0.84);
+  backdrop-filter: blur(10px);
 }
 dialog.tribute-preview:not([open]) {
   display: none;
 }
+.tribute-preview h3 {
+  color: var(--paper);
+  font: 400 clamp(30px, 5vw, 44px)/1.1 var(--serif);
+  margin: 8px 0 16px;
+}
 .preview-copy {
-  max-width: 540px;
-  width: 100%;
-  padding: 32px;
-  background: #17191a;
+  max-width: 52ch;
+  color: #d2cec5;
+  margin: 0 0 20px;
+  line-height: 1.65;
+}
+.tribute-preview blockquote {
+  margin: 0;
+  padding: 20px 22px;
   border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--paper);
+  font: 400 clamp(17px, 2.4vw, 22px)/1.55 var(--serif);
+  overflow-wrap: anywhere;
 }
 .preview-actions {
   display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 24px;
 }
+.preview-actions .outline-button {
+  width: auto;
+  pointer-events: auto;
+  opacity: 1;
+  background: transparent;
+  background-image: none;
+  cursor: pointer;
+}
 .preview-signature {
   color: var(--gold);
+  margin: 18px 0 0;
 }
 .tributes {
   padding-bottom: clamp(80px, 10vw, 140px);
@@ -693,7 +727,7 @@ dialog.tribute-preview:not([open]) {
 }
 .tribute-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--tribute-columns, 3), minmax(0, 1fr));
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
@@ -705,18 +739,24 @@ dialog.tribute-preview:not([open]) {
   display: flex;
   flex-direction: column;
 }
-.tribute-card blockquote {
+.tribute-card p {
   margin: 0;
   color: #d4d0c8;
   font: 400 19px/1.6 var(--serif);
 }
-.tribute-card footer {
+.tribute-meta {
   margin-top: auto;
   padding-top: 24px;
   color: #9e9a92;
   font: 10px var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+.tribute-read {
+  width: fit-content;
+  margin-top: 14px;
+  color: var(--paper);
+  text-underline-offset: 4px;
 }
 .center-action {
   display: flex;
@@ -1110,7 +1150,9 @@ dialog.tribute-preview:not([open]) {
 }
 .book-page {
   height: 100%;
-  padding: clamp(24px, 4vw, 58px);
+  --book-page-gutter: clamp(24px, 4vw, 58px);
+  position: relative;
+  padding: var(--book-page-gutter);
   color: #211f1a;
   background: #eee9dd;
   box-shadow: inset 0 0 40px rgba(80, 67, 45, 0.08);
@@ -1120,6 +1162,8 @@ dialog.tribute-preview:not([open]) {
 .book-page-content {
   font: 400 clamp(16px, 1.6vw, 21px)/1.6 var(--serif);
   overflow: auto;
+  display: flex;
+  flex-direction: column;
 }
 .book-kicker {
   color: #8d7130;
@@ -1142,9 +1186,17 @@ dialog.tribute-preview:not([open]) {
 .book-page-footer {
   display: flex;
   justify-content: space-between;
-  margin-top: auto;
   padding-top: 24px;
   color: #827d71;
+  flex: 0 0 auto;
+}
+.book-page > .book-page-footer {
+  position: absolute;
+  right: var(--book-page-gutter);
+  bottom: var(--book-page-gutter);
+  left: var(--book-page-gutter);
+  margin: 0;
+  padding: 0;
 }
 .book-controls {
   display: flex;
@@ -1242,7 +1294,7 @@ dialog.tribute-preview:not([open]) {
     gap: 35px;
   }
   .tribute-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(min(var(--tribute-columns, 3), 2), minmax(0, 1fr));
   }
   .sky-content {
     grid-template-columns: 0.8fr 1fr;
@@ -1450,7 +1502,8 @@ dialog.tribute-preview:not([open]) {
     min-height: 62vh;
   }
   .book-page {
-    padding: 24px 20px;
+    --book-page-gutter: 20px;
+    padding: var(--book-page-gutter);
   }
   .book-page-content {
     font-size: 17px;

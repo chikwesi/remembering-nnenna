@@ -39,8 +39,7 @@ function makePage(tribute, index, count) {
   footer.append(title, number);
   content.append(kicker, quote, signature);
   if (starLink) content.append(starLink);
-  content.append(footer);
-  page.append(content);
+  page.append(content, footer);
   return page;
 }
 

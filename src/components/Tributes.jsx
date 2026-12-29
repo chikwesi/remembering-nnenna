@@ -17,7 +17,7 @@ export function Tributes({ tributes }) {
         </div>
       </div>
       {tributes.length ? (
-        <div className="tribute-grid">
+        <div className="tribute-grid" style={{ '--tribute-columns': Math.min(tributes.length, 3) }}>
           {tributes.slice(0, shown).map((tribute) => (
             <TributeCard key={tributeId(tribute)} tribute={tribute} />
           ))}
