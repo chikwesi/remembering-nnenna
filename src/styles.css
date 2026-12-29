@@ -135,9 +135,9 @@ textarea:focus-visible {
   min-height: min(790px, calc(100svh - 72px));
   padding: clamp(60px, 10vh, 130px) clamp(24px, 8vw, 132px) clamp(60px, 9vh, 110px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.72fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.08fr);
   align-items: center;
-  gap: clamp(38px, 8vw, 140px);
+  gap: clamp(30px, 4.5vw, 76px);
   position: relative;
 }
 .hero-panel__copy {
@@ -261,26 +261,30 @@ textarea:focus-visible {
 }
 .hero-portrait {
   margin: 0;
-  justify-self: end;
-  width: min(100%, 440px);
+  justify-self: start;
+  width: min(100%, 560px);
   position: relative;
 }
 .hero-portrait__image {
-  height: min(60vh, 600px);
-  min-height: 330px;
-  overflow: hidden;
-  border: 1px solid rgba(232, 201, 78, 0.5);
-  background: linear-gradient(145deg, #18232c, #302b20);
+  aspect-ratio: 3 / 4;
   position: relative;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.36));
 }
-.hero-portrait__image:after {
+.hero-portrait__photo {
+  position: absolute;
+  inset: 14% 13%;
+  overflow: hidden;
+  background: linear-gradient(145deg, #18232c, #302b20);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.52);
+}
+.hero-portrait__photo:after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(0deg, rgba(16, 17, 18, 0.42), transparent 55%);
   pointer-events: none;
 }
-.hero-portrait__image img {
+.hero-portrait__photo img {
   display: block;
   width: 192%;
   height: 100%;
@@ -289,12 +293,21 @@ textarea:focus-visible {
   clip-path: inset(0 48% 0 0);
   filter: saturate(0.84) contrast(1.03);
 }
+.hero-portrait__frame {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
 .hero-portrait figcaption {
   position: absolute;
-  z-index: 1;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
+  z-index: 3;
+  bottom: 16%;
+  left: 15%;
+  right: 15%;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -1274,9 +1287,9 @@ dialog.tribute-preview:not([open]) {
     font-size: 9px;
   }
   .hero-panel {
-    grid-template-columns: 1fr 0.72fr;
+    grid-template-columns: 0.95fr 1.08fr;
     padding-inline: 7vw;
-    gap: 5vw;
+    gap: 4vw;
   }
   .hero-panel__side-note {
     display: none;
@@ -1360,12 +1373,11 @@ dialog.tribute-preview:not([open]) {
   }
   .hero-portrait {
     justify-self: start;
-    width: min(84%, 360px);
-    margin-left: 7%;
+    width: min(94%, 390px);
+    margin-left: 0;
   }
   .hero-portrait__image {
-    height: 430px;
-    min-height: 0;
+    aspect-ratio: 3 / 4;
   }
   .hero-portrait__index {
     right: -20px;

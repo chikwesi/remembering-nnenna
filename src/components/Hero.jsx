@@ -13,7 +13,7 @@ export function Hero() {
           <br />
           <em>Ugwuji Akani Uwa</em>
         </h1>
-        <p className="hero-panel__nee">née Nina Alichi</p>
+        <p className="hero-panel__nee">Nee Nina Alichi</p>
         <p className="hero-panel__lead">
           A beloved daughter, sister, wife, mother, and aunty. Her kindness and the love she gave
           continue to live in the people who knew her.
@@ -33,10 +33,13 @@ export function Hero() {
       </div>
       <figure className="hero-portrait">
         <div className="hero-portrait__image">
-          <img
-            src="/memorial-card.png"
-            alt="Portrait of Mrs Nnenna, cropped from the family announcement"
-          />
+          <div className="hero-portrait__photo">
+            <img
+              src="/memorial-card.png"
+              alt="Portrait of Mrs Nnenna, cropped from the family announcement"
+            />
+          </div>
+          <img className="hero-portrait__frame" src="/ornate-gold-photo-frame.png" alt="" />
         </div>
         <figcaption>
           <span>Mrs Nnenna Ugwuji Akani Uwa</span>
