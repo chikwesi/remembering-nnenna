@@ -27,12 +27,13 @@ export function useHomeMotion(isHome) {
             splits.push(title);
             gsap.from(title.chars, { opacity: 0, duration: 0.01, stagger: 0.035, ease: 'none' });
             const reveal = (targets, trigger, side = -1) => {
-              gsap
+              const programme = Boolean(trigger.closest('.programme-section'));
+              const animation = gsap
                 .timeline({
                   scrollTrigger: {
                     trigger,
                     start: 'top 96%',
-                    end: 'bottom 3%',
+                    end: programme ? 'top 70%' : 'bottom 3%',
                     scrub: 0.25,
                   },
                 })
@@ -48,8 +49,9 @@ export function useHomeMotion(isHome) {
                     ease: 'power2.out',
                   },
                   0,
-                )
-                .to(
+                );
+              if (!programme)
+                animation.to(
                   targets,
                   {
                     opacity: 0,
@@ -262,7 +264,8 @@ export function useHomeMotion(isHome) {
               if (heading) {
                 const split = SplitText.create(heading, { type: 'words', aria: 'auto' });
                 splits.push(split);
-                exit(split.words, heading, { x: sideOf(heading) * 55, stagger: 0.04 });
+                if (!section.matches('.programme-section'))
+                  exit(split.words, heading, { x: sideOf(heading) * 55, stagger: 0.04 });
                 gsap.from(split.words, {
                   x: sideOf(heading) * 55,
                   opacity: 0,
@@ -273,7 +276,8 @@ export function useHomeMotion(isHome) {
               }
               const index = section.querySelector('.section-index, .chapter-label');
               if (index) {
-                exit(index, index, { x: sideOf(index) * travel * 0.5 });
+                if (!section.matches('.programme-section'))
+                  exit(index, index, { x: sideOf(index) * travel * 0.5 });
                 gsap.from(index, {
                   x: sideOf(index) * travel * 0.5,
                   opacity: 0,
@@ -287,17 +291,6 @@ export function useHomeMotion(isHome) {
             assemble(story, '.story-section__body > *');
           }
           root.querySelectorAll('.programme-item').forEach((row) => {
-            exit(row.querySelector('.programme-item__number'), row, { x: -travel * 0.5 });
-            exit(row.querySelector('.programme-item__date'), row, { x: -travel });
-            exit(row.querySelector('.programme-item__detail'), row, {
-              x: sideOf(row.querySelector('.programme-item__detail')) * travel,
-              y: 25,
-            });
-            gsap.to(row, {
-              '--rule-scale': 0,
-              ease: 'power2.inOut',
-              scrollTrigger: { trigger: row, start: 'bottom 24%', end: 'bottom top', scrub: 1.1 },
-            });
             const timeline = gsap.timeline({
               scrollTrigger: { trigger: row, start: 'top 96%', end: 'top 42%', scrub: 1 },
               defaults: { ease: 'power3.out' },
@@ -332,7 +325,6 @@ export function useHomeMotion(isHome) {
           });
           const note = root.querySelector('.programme-section__note');
           if (note) {
-            exit(note, note, { x: travel });
             gsap.from(note, {
               x: travel,
               opacity: 0,
