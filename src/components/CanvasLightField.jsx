@@ -131,7 +131,13 @@ export function CanvasLightField({
       .subscribe();
 
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl', { alpha: true, antialias: true });
+    // Safari and iOS browsers share WebKit; use its stable 2D canvas path
+    // instead of relying on WebGL point rendering across GPU/low-power modes.
+    const userAgent = navigator.userAgent;
+    const isWebKit =
+      /iPhone|iPad|iPod/i.test(userAgent) ||
+      (/AppleWebKit/i.test(userAgent) && !/Chrome|Chromium|Edg|OPR/i.test(userAgent));
+    const gl = isWebKit ? null : canvas?.getContext('webgl', { alpha: true, antialias: true });
     const context = gl ? null : canvas?.getContext('2d');
     const program = gl ? createProgram(gl) : null;
     const buffer = gl?.createBuffer();
@@ -172,8 +178,9 @@ export function CanvasLightField({
 
     function resize() {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
+      const bounds = canvas.getBoundingClientRect();
+      width = Math.max(1, bounds.width);
+      height = Math.max(1, bounds.height);
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       if (context) context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -288,6 +295,9 @@ export function CanvasLightField({
     }
     resize();
     window.addEventListener('resize', resize);
+    const resizeObserver =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
+    resizeObserver?.observe(canvas);
     document.addEventListener('visibilitychange', onVisibilityChange);
     canvas.addEventListener('click', selectLight);
     canvas.addEventListener('pointermove', updateCursor);
@@ -298,6 +308,7 @@ export function CanvasLightField({
       active = false;
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
+      resizeObserver?.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('click', selectLight);
       canvas.removeEventListener('pointermove', updateCursor);
