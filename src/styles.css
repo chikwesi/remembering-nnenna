@@ -746,6 +746,11 @@ dialog.tribute-preview:not([open]) {
   color: var(--gold);
   text-decoration: none;
 }
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
 .memory-sky {
   position: relative;
   min-height: 100svh;

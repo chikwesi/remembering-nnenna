@@ -5,7 +5,7 @@ export function Header() {
         <span className="site-brand__star" aria-hidden="true">
           ✦
         </span>
-        <span>Her light remains</span>
+        <span>In loving memory</span>
       </a>
       <nav className="site-nav" aria-label="Memorial sections">
         <a href="#story">Her life</a>

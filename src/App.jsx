@@ -125,7 +125,10 @@ export function App() {
       </main>
       <footer className="site-footer">
         <span>In loving memory of Mrs Nnenna Ugwuji Akani Uwa</span>
-        <a href="#read">Read the tribute book</a>
+        <div className="site-footer__links">
+          <a href="#read">Read the tribute book</a>
+          <a href="#sky">Open the star sky</a>
+        </div>
       </footer>
     </div>
   );

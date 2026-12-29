@@ -1,6 +1,6 @@
 # Security notes
 
-- The browser only uses `VITE_SUPABASE_ANON_KEY`. Never put a Supabase secret or service role key in this app.
+- The browser uses the public `VITE_SUPABASE_PUBLISHABLE_KEY` (or legacy `VITE_SUPABASE_ANON_KEY` fallback). Never put a Supabase secret or service role key in this app.
 - Public tribute reads are limited to rows where `approved = true` by the database policy.
 - Public tribute inserts always write `approved = false`; the site does not expose a public approval endpoint. For this release, family members review pending rows in Supabase's Table Editor and set `approved` to `true` to publish them.
 - Anonymous tribute names are stored as `null`, and the database rejects an anonymous row that includes a name. Public rendering also uses an explicit anonymous label.
