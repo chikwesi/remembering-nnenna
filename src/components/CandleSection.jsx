@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { gsap } from 'gsap';
 import { supabase } from '../lib/supabase.js';
 import { lightMemorialStar } from '../lib/memorial.js';
@@ -7,7 +7,7 @@ import { looksLikeSpam, MAX_MESSAGE, validateTribute } from '../lib/security.js'
 export function CandleSection({ onLightCreated, embedded = false }) {
   const [lightStar, setLightStar] = useState(true);
   const [addTribute, setAddTribute] = useState(false);
-  const [anonymous, setAnonymous] = useState(true);
+  const [anonymous, setAnonymous] = useState(false);
   const [messageLength, setMessageLength] = useState(0);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
@@ -53,6 +53,12 @@ export function CandleSection({ onLightCreated, embedded = false }) {
     setAddTribute(true);
     setExpanded(true);
   }
+
+  useEffect(() => {
+    const handleWriteTribute = () => openTributeForm();
+    window.addEventListener('nnenna:write-tribute', handleWriteTribute);
+    return () => window.removeEventListener('nnenna:write-tribute', handleWriteTribute);
+  }, [expanded]);
 
   function closeTributeForm() {
     const panel = panelRef.current;
@@ -119,7 +125,7 @@ export function CandleSection({ onLightCreated, embedded = false }) {
     if (formRef.current) formRef.current.reset();
     savedCandleId.current = null;
     setLightStar(true);
-    setAnonymous(true);
+    setAnonymous(false);
     setMessageLength(0);
     setPreview(null);
     setPending(false);
@@ -180,9 +186,7 @@ export function CandleSection({ onLightCreated, embedded = false }) {
               <br />
               <em>for her memory.</em>
             </h2>
-            <p>
-              Add your light to the sky. If you wish, include a few words for the family to review.
-            </p>
+            <p>Leave a light among the stars and share a few words of love for Nnenna.</p>
             <p id="memorial-form-note" className="candle-display-note">
               Stars appear in the background as they are lit. Written tributes stay private until
               approved.
@@ -224,7 +228,7 @@ export function CandleSection({ onLightCreated, embedded = false }) {
                 <small>
                   {addTribute
                     ? 'This star will be linked to your tribute.'
-                    : 'Add an anonymous light to the shared sky.'}
+                    : 'Add a light to the sky, and keep her memory shining.'}
                 </small>
               </span>
             </label>
@@ -255,10 +259,11 @@ export function CandleSection({ onLightCreated, embedded = false }) {
                 Keep my tribute anonymous
               </label>
               <label>
-                Your name <span>(optional)</span>
+                Your name {!anonymous && <span>(required)</span>}
                 <input
                   name="name"
                   maxLength="80"
+                  required={!anonymous}
                   disabled={anonymous}
                   placeholder="How should we sign your page?"
                 />

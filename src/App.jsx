@@ -29,6 +29,12 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (hash !== '#write') return;
+    history.replaceState(null, '', '#candle');
+    requestAnimationFrame(() => window.dispatchEvent(new Event('nnenna:write-tribute')));
+  }, [hash]);
+
+  useEffect(() => {
     if (!supabase) return;
     let active = true;
     const refresh = async (initial = false) => {

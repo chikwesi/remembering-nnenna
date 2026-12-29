@@ -7,7 +7,7 @@ export function TributeForm({ lightId }) {
   const [startedAt] = useState(Date.now());
   const [preview, setPreview] = useState(null);
   const [sending, setSending] = useState(false);
-  const [anonymous, setAnonymous] = useState(true);
+  const [anonymous, setAnonymous] = useState(false);
   const [messageLength, setMessageLength] = useState(0);
   const dialog = useRef(null);
   const formRef = useRef(null);
@@ -50,7 +50,7 @@ export function TributeForm({ lightId }) {
     }
     setSending(false);
     formRef.current?.reset();
-    setAnonymous(true);
+    setAnonymous(false);
     setMessageLength(0);
     setPreview(null);
     dialog.current?.close();
@@ -82,11 +82,12 @@ export function TributeForm({ lightId }) {
               Keep my tribute anonymous
             </label>
             <label>
-              Your name <span>(optional)</span>
+              Your name {!anonymous && <span>(required)</span>}
               <input
                 name="name"
                 maxLength="160"
                 disabled={anonymous}
+                required={!anonymous}
                 placeholder="How should we sign your page?"
               />
             </label>

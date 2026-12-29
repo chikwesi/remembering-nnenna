@@ -19,8 +19,12 @@ export function Hero() {
           continue to live in the people who knew her.
         </p>
         <div className="hero-panel__actions">
-          <a className="button button--gold" href="#candle">
-            <span aria-hidden="true">✦</span> Light a star
+          <a
+            className="button button--gold"
+            href="#candle"
+            onClick={() => window.dispatchEvent(new Event('nnenna:write-tribute'))}
+          >
+            <span aria-hidden="true">✦</span> Write a tribute
           </a>
           <a className="button button--quiet" href="#tributes">
             Read her tributes <span aria-hidden="true">↓</span>

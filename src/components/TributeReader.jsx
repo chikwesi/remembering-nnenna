@@ -300,7 +300,7 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
       )}
       <div className="book-exit">
         <a href="#tributes">Back to tributes</a>
-        <a href="#candle">Write a tribute</a>
+        <a href="#write">Write a tribute</a>
         <a href="#sky">Open the star sky</a>
       </div>
       <ShareActions

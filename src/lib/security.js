@@ -30,7 +30,9 @@ export function validateTribute(values) {
     return { error: 'Please write at least 2 characters in your tribute.' };
   if (characterCount(message) > MAX_MESSAGE)
     return { error: `Your tribute must be ${MAX_MESSAGE} characters or fewer.` };
-  const anonymous = values.anonymous === 'on' || !name;
+  const anonymous = values.anonymous === 'on';
+  if (!anonymous && !name)
+    return { error: 'Please add your name or choose to keep your tribute anonymous.' };
   return {
     value: {
       name: anonymous ? null : name,
