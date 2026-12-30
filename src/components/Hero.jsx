@@ -22,10 +22,10 @@ export function Hero() {
             href="#candle"
             onClick={() => window.dispatchEvent(new Event('nnenna:write-tribute'))}
           >
-            <span aria-hidden="true">✦</span> Write a tribute
+            Write a tribute
           </a>
           <a className="button button--quiet" href="#tributes">
-            Read her tributes <span aria-hidden="true">↓</span>
+            Read her tributes
           </a>
         </div>
         <p className="hero-panel__date">

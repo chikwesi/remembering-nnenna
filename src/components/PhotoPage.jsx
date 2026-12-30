@@ -93,10 +93,23 @@ export function PhotoPage() {
                 <button
                   className="gallery-caption-toggle"
                   aria-expanded={caption === photo.src}
+                  aria-label={caption === photo.src ? 'Hide caption' : 'View caption'}
                   onClick={() => setCaption(caption === photo.src ? null : photo.src)}
                 >
-                  {' '}
-                  {caption === photo.src ? 'Hide caption' : 'View caption'}
+                  <svg
+                    className="gallery-caption-toggle__icon"
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </svg>
+                  <span>{caption === photo.src ? 'Hide caption' : 'View caption'}</span>
                 </button>
                 <figcaption className={caption === photo.src ? 'is-visible' : ''}>
                   {photo.caption}

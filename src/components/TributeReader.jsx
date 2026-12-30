@@ -264,10 +264,23 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
   return (
     <main className={`reader reader--${layout}`} id="reader">
       <header className="reader-top">
-        <a href="#tributes" className="reader-back">
-          Close the book
+        <a href="#tributes" className="reader-back" aria-label="Close the book">
+          <svg
+            className="reader-back__icon"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+          <span className="reader-back__label">Close the book</span>
         </a>
-        <span>The book of remembrance</span>
+        <span className="reader-top__title">The book of remembrance</span>
         <span>{visibleTributes.length} tributes</span>
       </header>
       <div className="book-intro">
@@ -319,8 +332,23 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
                 type="button"
                 onClick={() => turnPage('prev')}
                 disabled={!ready || page === 0}
+                aria-label="Previous page"
               >
-                Previous page
+                <svg
+                  className="book-control__icon"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M19 12H5m6-7-7 7 7 7" />
+                </svg>
+                <span className="book-control__label">Previous page</span>
               </button>
               <span aria-live="polite">
                 Page {Math.min(page + 1, pageCount)} of {pageCount} ·{' '}
@@ -330,8 +358,23 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
                 type="button"
                 onClick={() => turnPage('next')}
                 disabled={!ready || page >= pageCount - (mode === 'portrait' ? 1 : 2)}
+                aria-label="Next page"
               >
-                Next page
+                <svg
+                  className="book-control__icon"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14m-6-7 7 7-7 7" />
+                </svg>
+                <span className="book-control__label">Next page</span>
               </button>
             </nav>
           </>

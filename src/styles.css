@@ -133,6 +133,10 @@ textarea:focus-visible {
 .header-book-link:hover {
   color: var(--gold);
 }
+.site-nav__icon,
+.mobile-nav-icon {
+  display: none;
+}
 .header-book-link {
   border: 1px solid var(--line);
   padding: 9px 12px;
@@ -1101,8 +1105,14 @@ dialog.tribute-preview:not([open]) {
   border-bottom: 1px solid var(--line);
 }
 .reader-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--muted);
   text-decoration: none;
+}
+.reader-back__icon {
+  display: none;
 }
 .book-intro {
   position: relative;
@@ -1160,6 +1170,9 @@ dialog.tribute-preview:not([open]) {
 .reader-layout-switch button[aria-pressed='true'] {
   border-color: var(--gold);
   color: var(--gold);
+}
+.book-control__icon {
+  display: none;
 }
 .book-search {
   position: relative;
@@ -1376,12 +1389,18 @@ dialog.tribute-preview:not([open]) {
   position: absolute;
   top: 14px;
   right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 1px solid #ffffff70;
   border-radius: 30px;
   padding: 8px 14px;
   background: #101112b8;
   color: white;
   cursor: pointer;
+}
+.gallery-caption-toggle__icon {
+  display: none;
 }
 .photo-heading {
   text-align: center;
@@ -1888,15 +1907,23 @@ dialog.tribute-preview:not([open]) {
     scroll-padding-top: 66px;
   }
   .site-header {
-    min-height: 62px;
-    padding-inline: 16px;
+    min-height: 60px;
+    padding: 10px 12px;
+    gap: 6px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
   }
   .site-brand {
-    font-size: 9px;
-    letter-spacing: 0.1em;
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+  .site-brand__star {
+    font-size: 14px;
+    margin-right: 4px;
   }
   .site-nav {
-    gap: 10px;
+    gap: 6px;
+    margin-left: auto;
   }
   .site-nav a {
     display: none;
@@ -1905,9 +1932,67 @@ dialog.tribute-preview:not([open]) {
   .site-nav a[href='#gallery'] {
     display: inline;
   }
-  .header-book-link {
+  .site-nav a[href='#candle'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 0 9px;
+    border: 1px solid rgba(232, 201, 78, 0.45);
+    border-radius: 999px;
+    background: rgba(232, 201, 78, 0.08);
+    color: var(--gold);
     font-size: 8px;
-    padding: 8px;
+  }
+  .site-nav a.site-nav__gallery {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: rgba(238, 234, 226, 0.06);
+    color: var(--paper);
+  }
+  .site-nav a[href='#candle']:hover,
+  .site-nav a.site-nav__gallery:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .site-nav__gallery .site-nav__icon {
+    display: block;
+  }
+  .site-nav__gallery span {
+    display: none;
+  }
+  .mobile-nav-icon {
+    display: block;
+    flex-shrink: 0;
+  }
+  .header-book-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .header-book-link > span {
+    display: none;
+  }
+  .gallery-caption-toggle {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .gallery-caption-toggle__icon {
+    display: block;
+  }
+  .gallery-caption-toggle span {
+    display: none;
   }
   .hero-panel {
     min-height: auto;
@@ -2042,10 +2127,17 @@ dialog.tribute-preview:not([open]) {
     margin-left: auto;
   }
   .reader {
-    padding-inline: 16px;
+    padding: 12px 16px 56px;
   }
   .reader-top {
     min-height: 62px;
+  }
+  .reader-back__label,
+  .reader-top__title {
+    display: none;
+  }
+  .reader-back__icon {
+    display: block;
   }
   .book-intro {
     display: grid;
@@ -2081,7 +2173,16 @@ dialog.tribute-preview:not([open]) {
     gap: 10px;
   }
   .book-controls button {
-    padding: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 11px;
+  }
+  .book-control__icon {
+    display: block;
+  }
+  .book-control__label {
+    display: none;
   }
   .book-controls span {
     font-size: 8px;
