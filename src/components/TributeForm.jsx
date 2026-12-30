@@ -40,7 +40,7 @@ export function TributeForm({ lightId }) {
     try {
       const { error } = await supabase
         .from('tributes')
-        .insert({ ...preview, candle_id: lightId, approved: false });
+        .insert({ ...preview, candle_id: lightId, approved: true });
       if (error) throw error;
     } catch {
       setSending(false);

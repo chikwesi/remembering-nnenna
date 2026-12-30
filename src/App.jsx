@@ -40,7 +40,7 @@ export function App() {
       try {
         const { data, error } = await supabase
           .from('tributes')
-          .select('id,name,relationship,message,created_at,anonymous,candle_id')
+          .select('*')
           .eq('approved', true)
           .order('created_at', { ascending: false });
         if (error) throw error;
@@ -55,10 +55,14 @@ export function App() {
       }
     };
     refresh(true);
+    const refreshUpdates = () => refresh();
     const channel = supabase
       .channel('memorial-approved-tributes')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tributes' }, refresh)
-      .subscribe();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'tributes' }, refreshUpdates)
+      .subscribe((status, error) => {
+        if (error) console.warn('Tribute realtime connection:', status, error.message);
+        if (status === 'SUBSCRIBED') refreshUpdates();
+      });
     return () => {
       active = false;
       supabase.removeChannel(channel);

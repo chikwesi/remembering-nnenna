@@ -1,6 +1,6 @@
 export const MAX_NAME = 80;
 export const MAX_RELATIONSHIP = 80;
-export const MAX_MESSAGE = 1200;
+export const MAX_MESSAGE = 5000;
 
 function characterCount(value) {
   return Array.from(value).length;
@@ -20,6 +20,8 @@ function cleanText(value, allowLineBreaks = false) {
 
 export function validateTribute(values) {
   const name = cleanText(values.name);
+  const title = cleanText(values.title);
+  if (characterCount(title) > 160) return { error: 'Your title must be 160 characters or fewer.' };
   const relationship = cleanText(values.relationship);
   const message = cleanText(values.message, true);
   if (characterCount(name) > MAX_NAME)
@@ -39,6 +41,7 @@ export function validateTribute(values) {
       relationship: anonymous ? null : relationship || null,
       message,
       anonymous,
+      ...(title ? { title } : {}),
     },
   };
 }

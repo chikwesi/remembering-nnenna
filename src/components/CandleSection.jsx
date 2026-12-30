@@ -107,7 +107,7 @@ export function CandleSection({ onLightCreated, embedded = false }) {
         if (!supabase) throw new Error('Supabase is not configured.');
         const { error: submitError } = await supabase
           .from('tributes')
-          .insert({ ...tribute, candle_id: candleId, approved: false });
+          .insert({ ...tribute, candle_id: candleId, approved: true });
         if (submitError) throw submitError;
       }
     } catch {
@@ -134,8 +134,8 @@ export function CandleSection({ onLightCreated, embedded = false }) {
     setStatus(
       tribute
         ? candleId
-          ? 'Your star is lit. Your tribute is with the family for review.'
-          : 'Your tribute is with the family for review.'
+          ? 'Your star is lit. Your tribute is now in the book.'
+          : 'Your tribute is now in the book.'
         : 'A star is shining for Nnenna.',
     );
   }
@@ -188,8 +188,7 @@ export function CandleSection({ onLightCreated, embedded = false }) {
             </h2>
             <p>Leave a light among the stars and share a few words of love for Nnenna.</p>
             <p id="memorial-form-note" className="candle-display-note">
-              Stars appear in the background as they are lit. Written tributes stay private until
-              approved.
+              Each light and every memory keeps her story shining.
             </p>
             <a className="text-button candle-sky-link" href="#sky">
               See the full sky of lights
@@ -279,6 +278,12 @@ export function CandleSection({ onLightCreated, embedded = false }) {
               </label>
               <label>
                 Your memory
+                <input
+                  name="title"
+                  maxLength="160"
+                  placeholder="A title for your tribute (optional)"
+                  aria-label="Tribute title"
+                />
                 <textarea
                   name="message"
                   required
@@ -293,8 +298,7 @@ export function CandleSection({ onLightCreated, embedded = false }) {
                 />
               </label>
               <p id="tribute-character-limit" className="form-note">
-                {messageLength} / {MAX_MESSAGE} characters. Your words and chosen name stay private
-                until approved.
+                {messageLength} / {MAX_MESSAGE} characters. Your tribute will appear in the book.
               </p>
               <label className="honeypot" aria-hidden="true">
                 Website
@@ -329,9 +333,10 @@ export function CandleSection({ onLightCreated, embedded = false }) {
         <h3 id="preview-title">Review your tribute</h3>
         <p className="preview-copy">
           {lightStar
-            ? 'Confirm to light your star and send this tribute to the family for review.'
-            : 'The family will review this before it appears in the book.'}
+            ? 'Confirm to light your star and share this tribute in the book.'
+            : 'Confirm to share your tribute in the book.'}
         </p>
+        {preview?.title && <h4>{preview.title}</h4>}
         <blockquote>{preview?.message}</blockquote>
         <p className="preview-signature">
           {preview?.anonymous || !preview?.name

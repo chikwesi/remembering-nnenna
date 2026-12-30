@@ -133,9 +133,9 @@ export function useHomeMotion(isHome) {
                 if (heading) reveal(heading, heading);
                 section
                   .querySelectorAll(
-                    '.section-index, .chapter-label, .programme-section__note, .story-section__body > *, .candle-copy > p, .candle-copy > a, .tribute-card',
+                    '.section-index, .chapter-label, .programme-section__note, .story-section__body > *, .candle-copy > p, .candle-copy > a',
                   )
-                  .forEach((item) => reveal(item, item, item.matches('.tribute-card') ? 1 : -1));
+                  .forEach((item) => reveal(item, item, -1));
               });
             root.querySelectorAll('.programme-item').forEach((row) => {
               reveal(row.children, row);
@@ -334,8 +334,6 @@ export function useHomeMotion(isHome) {
           // Only animate the copy; transformed ancestors would constrain the full-screen form.
           const candle = root.querySelector('.candle-section');
           if (candle) assemble(candle, '.candle-copy > p, .candle-copy > a');
-          const tributeGrid = root.querySelector('.tribute-grid');
-          if (tributeGrid) assemble(tributeGrid, '.tribute-card');
         }, root);
         let active = true;
         document.fonts?.ready.then(() => {

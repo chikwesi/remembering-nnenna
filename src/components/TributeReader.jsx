@@ -13,7 +13,7 @@ function makePage(tribute, index, count) {
   content.className = 'book-page-content';
   const kicker = document.createElement('p');
   kicker.className = 'book-kicker';
-  kicker.textContent = 'In loving memory of Nnenna';
+  kicker.textContent = tribute.title || 'In loving memory of Nnenna';
   const quote = document.createElement('blockquote');
   quote.textContent = tribute.message;
   const signature = document.createElement('div');
@@ -21,7 +21,7 @@ function makePage(tribute, index, count) {
   const name = document.createElement('strong');
   name.textContent = author;
   const relationship = document.createElement('span');
-  relationship.textContent = tribute.relationship || 'In remembrance';
+  relationship.textContent = tribute.relationship ? ` | ${tribute.relationship}` : '';
   signature.append(name, relationship);
   let starLink = null;
   if (tribute.candle_id) {
@@ -43,6 +43,53 @@ function makePage(tribute, index, count) {
   return page;
 }
 
+function paginateTributes(tributes, width, height) {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none';
+  document.body.append(probe);
+  const pages = [];
+  try {
+    for (const tribute of tributes) {
+      const tokens = tribute.message.match(/\S+\s*/g) || [''];
+      let offset = 0;
+      while (offset < tokens.length) {
+        const page = makePage(tribute, pages.length, 0);
+        page.style.width = `${width}px`;
+        page.style.height = `${height}px`;
+        probe.replaceChildren(page);
+        const quote = page.querySelector('blockquote');
+        const content = page.querySelector('.book-page-content');
+        let low = 1;
+        let high = tokens.length - offset;
+        let fit = 1;
+        while (low <= high) {
+          const middle = Math.floor((low + high) / 2);
+          quote.textContent = tokens.slice(offset, offset + middle).join('');
+          if (content.scrollHeight <= content.clientHeight + 1) {
+            fit = middle;
+            low = middle + 1;
+          } else high = middle - 1;
+        }
+        quote.textContent = tokens.slice(offset, offset + fit).join('');
+        if (offset + fit < tokens.length) {
+          page.querySelector('.book-signature')?.remove();
+          page.querySelector('.book-page-star-link')?.remove();
+        }
+        page.dataset.tributeId = tributeId(tribute);
+        pages.push(page);
+        offset += fit;
+      }
+    }
+    pages.forEach((page, index) => {
+      page.querySelector('.book-page-footer span:last-child').textContent =
+        `${index + 1} / ${pages.length}`;
+    });
+    return pages;
+  } finally {
+    probe.remove();
+  }
+}
+
 function makeClosingPage() {
   const page = document.createElement('article');
   page.className = 'book-page book-closing-page';
@@ -61,6 +108,8 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
   const [mode, setMode] = useState('landscape');
   const [layout, setLayout] = useState(initialLayout);
   const [ready, setReady] = useState(false);
+  const [pageCount, setPageCount] = useState(0);
+  const [sizeRevision, setSizeRevision] = useState(0);
   const [search, setSearch] = useState('');
   const query = search.trim().toLocaleLowerCase();
   const visibleTributes = useMemo(
@@ -86,22 +135,31 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
 
   useEffect(() => {
     if (layout !== 'book' || !hostRef.current || !tributes.length) return;
-    const host = hostRef.current;
-    const stage = host.parentElement;
+    const container = hostRef.current;
+    const stage = container.parentElement;
+    const host = document.createElement('div');
+    container.replaceChildren(host);
+    const pageWidth = Math.max(
+      250,
+      Math.min(620, stage.clientWidth < 700 ? stage.clientWidth : stage.clientWidth / 2),
+    );
+    const pageHeight = Math.max(380, Math.min(860, (pageWidth * 560) / 420));
+    container.style.height = `${pageHeight}px`;
+    stage.style.minHeight = `${pageHeight}px`;
+    const pages = paginateTributes(visibleTributes, pageWidth, pageHeight);
     const startPage = Math.max(
       0,
-      visibleTributes.findIndex(
-        (tribute) => tributeId(tribute) === decodeURIComponent(initialId || ''),
-      ),
+      pages.findIndex((page) => page.dataset.tributeId === decodeURIComponent(initialId || '')),
     );
+    setPageCount(pages.length);
     const engine = new PageFlip(host, {
-      width: 420,
-      height: 560,
-      size: 'stretch',
+      width: pageWidth,
+      height: pageHeight,
+      size: 'fixed',
       minWidth: 250,
-      maxWidth: 480,
+      maxWidth: 620,
       minHeight: 380,
-      maxHeight: 720,
+      maxHeight: 860,
       maxShadowOpacity: 0.45,
       showCover: false,
       mobileScrollSupport: true,
@@ -111,9 +169,6 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
     });
     engine.on('flip', ({ data }) => setPage(data));
     engine.on('changeOrientation', ({ data }) => setMode(data));
-    const pages = visibleTributes.map((tribute, index) =>
-      makePage(tribute, index, visibleTributes.length),
-    );
     if (pages.length % 2) pages.push(makeClosingPage());
     engine.loadFromHTML(pages);
     let touchStart = null;
@@ -160,8 +215,26 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
       } catch {
         host.replaceChildren();
       }
+      host.remove();
     };
-  }, [visibleTributes, initialId, reduceMotion, layout]);
+  }, [visibleTributes, initialId, reduceMotion, layout, sizeRevision]);
+
+  useEffect(() => {
+    let active = true;
+    let timer;
+    const resize = () => {
+      if (!active) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => setSizeRevision((value) => value + 1), 150);
+    };
+    window.addEventListener('resize', resize);
+    document.fonts?.ready.then(resize);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('book-mode', layout === 'book');
@@ -250,13 +323,13 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
                 Previous page
               </button>
               <span aria-live="polite">
-                Page {Math.min(page + 1, visibleTributes.length)} of {visibleTributes.length} ·{' '}
+                Page {Math.min(page + 1, pageCount)} of {pageCount} ·{' '}
                 {mode === 'portrait' ? 'Single page' : 'Two page spread'}
               </span>
               <button
                 type="button"
                 onClick={() => turnPage('next')}
-                disabled={!ready || page >= visibleTributes.length - (mode === 'portrait' ? 1 : 2)}
+                disabled={!ready || page >= pageCount - (mode === 'portrait' ? 1 : 2)}
               >
                 Next page
               </button>
@@ -267,10 +340,11 @@ export function TributeReader({ tributes, initialId, initialLayout = 'book' }) {
             {visibleTributes.map((tribute, index) => (
               <article className="continuous-tribute" key={tributeId(tribute)}>
                 <p className="book-kicker">In loving memory of Nnenna</p>
+                {tribute.title && <h3>{tribute.title}</h3>}
                 <blockquote>{tribute.message}</blockquote>
                 <div className="book-signature">
                   <strong>{tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name}</strong>
-                  <span>{tribute.relationship || 'In remembrance'}</span>
+                  <span>{tribute.relationship ? ` | ${tribute.relationship}` : ''}</span>
                 </div>
                 {tribute.candle_id && (
                   <a

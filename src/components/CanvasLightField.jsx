@@ -173,7 +173,9 @@ export function CanvasLightField({
       channel = supabase
         ?.channel(`memorial-light-field-${++channelSerial}`)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'candles' }, refresh)
-        .subscribe();
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') refresh();
+        });
     } catch (error) {
       console.warn('Live light updates unavailable; keeping the visible sky.', error);
     }

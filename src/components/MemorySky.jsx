@@ -59,15 +59,16 @@ export function MemorySky({ tributes, onLightCreated, initialTributeId }) {
       }
     }
     refresh();
-    const timer = setInterval(refresh, 30000);
     window.addEventListener('nnenna:candle-lit', refresh);
     const channel = supabase
       ?.channel('memorial-sky-count')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'candles' }, refresh)
-      .subscribe();
+      .subscribe((status, error) => {
+        if (error) console.warn('Sky realtime connection:', status, error.message);
+        if (status === 'SUBSCRIBED') refresh();
+      });
     return () => {
       active = false;
-      clearInterval(timer);
       window.removeEventListener('nnenna:candle-lit', refresh);
       if (channel) supabase?.removeChannel(channel);
     };
@@ -158,6 +159,7 @@ export function MemorySky({ tributes, onLightCreated, initialTributeId }) {
                   Close
                 </button>
               </div>
+              {selected.title && <h2 className="sky-memory__title">{selected.title}</h2>}
               <blockquote>“{selected.message}”</blockquote>
               <p>
                 {selected.anonymous || !selected.name ? 'Anonymous' : selected.name}

@@ -1,9 +1,31 @@
-import { tributeId } from '../lib/tributes.js';
+import { useState } from 'preact/hooks';
+
+const CARD_EXCERPT_LENGTH = 360;
+
+function excerpt(message, maxLength = CARD_EXCERPT_LENGTH) {
+  const text = String(message || '')
+    .trim()
+    .replace(/\s+/g, ' ');
+  if (text.length <= maxLength) return { text, truncated: false };
+  const cut = text.slice(0, maxLength);
+  const lastSpace = cut.lastIndexOf(' ');
+  const trimmed = (lastSpace > maxLength * 0.6 ? cut.slice(0, lastSpace) : cut).replace(
+    /[\s,.;:!?-]+$/,
+    '',
+  );
+  return { text: `${trimmed}…`, truncated: true };
+}
 
 export function TributeCard({ tribute }) {
+  const [expanded, setExpanded] = useState(false);
+  const fullMessage = String(tribute.message || '')
+    .trim()
+    .replace(/\s+/g, ' ');
+  const { text, truncated } = excerpt(fullMessage);
+
   return (
     <article className="tribute-card">
-      <p>{tribute.message}</p>
+      <p>{expanded || !truncated ? fullMessage : text}</p>
       <div className="tribute-meta">
         {tribute.anonymous || !tribute.name ? 'Anonymous' : tribute.name} ·{' '}
         {tribute.relationship || 'In remembrance'}
@@ -14,9 +36,16 @@ export function TributeCard({ tribute }) {
           year: 'numeric',
         }).format(new Date(tribute.created_at))}
       </div>
-      <a className="tribute-read" href={`#read/${tributeId(tribute)}`}>
-        Read this tribute
-      </a>
+      {truncated && (
+        <button
+          type="button"
+          className="tribute-read"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? 'Show less' : 'Read more'}
+        </button>
+      )}
     </article>
   );
 }

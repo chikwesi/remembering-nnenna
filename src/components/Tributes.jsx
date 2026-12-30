@@ -1,9 +1,34 @@
-import { useState } from 'preact/hooks';
 import { TributeCard } from './TributeCard.jsx';
 import { tributeId } from '../lib/tributes.js';
 
+const FEATURED_RELATIONSHIPS = ['Husband', 'Daughter', 'Sister'];
+
+function matchesRelationship(tribute, role) {
+  const relationship = String(tribute.relationship || '').toLowerCase();
+  if (/\bin[\s-]law\b/.test(relationship)) return false;
+  return relationship
+    .split(/[^a-z]+/)
+    .filter(Boolean)
+    .includes(role.toLowerCase());
+}
+
+function selectFeaturedTributes(tributes) {
+  const picked = [];
+  const used = new Set();
+  for (const role of FEATURED_RELATIONSHIPS) {
+    const match = tributes.find(
+      (tribute) => !used.has(tributeId(tribute)) && matchesRelationship(tribute, role),
+    );
+    if (match) {
+      picked.push(match);
+      used.add(tributeId(match));
+    }
+  }
+  return picked.length ? picked : tributes.slice(0, 3);
+}
+
 export function Tributes({ tributes, loading = false, error = '' }) {
-  const [shown, setShown] = useState(3);
+  const featured = selectFeaturedTributes(tributes);
   return (
     <section className="tributes section-wrap" id="tributes" data-reveal>
       <div className="section-heading">
@@ -16,9 +41,9 @@ export function Tributes({ tributes, loading = false, error = '' }) {
           <span>Tributes</span>
         </div>
       </div>
-      {tributes.length ? (
-        <div className="tribute-grid" style={{ '--tribute-columns': Math.min(tributes.length, 3) }}>
-          {tributes.slice(0, shown).map((tribute) => (
+      {featured.length ? (
+        <div className="tribute-grid" style={{ '--tribute-columns': featured.length }}>
+          {featured.map((tribute) => (
             <TributeCard key={tributeId(tribute)} tribute={tribute} />
           ))}
         </div>
@@ -32,11 +57,6 @@ export function Tributes({ tributes, loading = false, error = '' }) {
           <a className="outline-button" href={`#read/${tributeId(tributes[0])}`}>
             Open the tribute book
           </a>
-        )}
-        {tributes.length > shown && (
-          <button className="outline-button" onClick={() => setShown((value) => value + 3)}>
-            Read more tributes
-          </button>
         )}
       </div>
     </section>

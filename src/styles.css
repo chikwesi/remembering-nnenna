@@ -783,8 +783,14 @@ dialog.tribute-preview:not([open]) {
 .tribute-read {
   width: fit-content;
   margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--paper);
+  font: inherit;
+  text-decoration: underline;
   text-underline-offset: 4px;
+  cursor: pointer;
 }
 .center-action {
   display: flex;
@@ -1028,6 +1034,11 @@ dialog.tribute-preview:not([open]) {
   border-bottom: 1px solid var(--line);
   padding: 12px 0;
 }
+.sky-memory__title {
+  margin: 16px 0 10px;
+  color: var(--gold);
+  font: 400 clamp(22px, 2.4vw, 30px) / 1.25 var(--serif);
+}
 .sky-memory-links a {
   color: var(--gold);
   font: 10px var(--mono);
@@ -1163,7 +1174,7 @@ dialog.tribute-preview:not([open]) {
 .book-stage {
   position: relative;
   z-index: 1;
-  width: min(100%, 1100px);
+  width: min(100%, 1240px);
   margin: 0 auto;
   min-height: min(72vh, 780px);
   display: grid;
@@ -1190,13 +1201,23 @@ dialog.tribute-preview:not([open]) {
 }
 .book-page-content {
   font: 400 clamp(16px, 1.6vw, 21px)/1.6 var(--serif);
-  overflow: auto;
+  overflow: hidden;
+  height: calc(100% - 34px);
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
 }
 .book-kicker {
   color: #8d7130;
-  margin-bottom: auto;
+  margin: 0 0 18px;
+}
+.book-page-content > * {
+  flex-shrink: 0;
+}
+.book-page-content blockquote {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 .book-signature {
   color: #796735;
