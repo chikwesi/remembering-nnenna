@@ -38,7 +38,7 @@ export function CandleSection({ onLightCreated, embedded = false }) {
       top: 0,
       left: 0,
       width: window.innerWidth,
-      height: window.innerHeight,
+      height: window.visualViewport?.height ?? window.innerHeight,
       duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.62,
       ease: 'power3.inOut',
       onComplete: () => panel.focus({ preventScroll: true }),

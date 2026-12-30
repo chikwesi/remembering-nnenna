@@ -95,6 +95,7 @@ export function App() {
   if (hash === '#gallery')
     return (
       <>
+        <CanvasLightField className="memorial-page__stars" />
         <Header />
         <PhotoPage />
       </>
@@ -117,6 +118,7 @@ export function App() {
           <div className="site-footer__links">
             <a href="#read">Read the tribute book</a>
             <a href="#sky">Open the star sky</a>
+            <a href="#gallery">View photographs</a>
           </div>
         </footer>
       </div>

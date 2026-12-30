@@ -9,7 +9,7 @@ export function Hero() {
         <h1 id="memorial-title">
           Nnenna
           <br />
-          <em>Ugwuji Akani Uwa</em>
+          <em>Ugwuji Akanu Uwa</em>
         </h1>
         <p className="hero-panel__nee">Nee Nina Alichi</p>
         <p className="hero-panel__lead">
@@ -44,8 +44,8 @@ export function Hero() {
           <img className="hero-portrait__frame" src="/ornate-gold-photo-frame.png" alt="" />
         </div>
         <figcaption>
-          <span>Mrs Nnenna Ugwuji Akani Uwa</span>
-          <span>1945 — 2026</span>
+          <span>Mrs Nnenna Ugwuji Akanu Uwa</span>
+          <span>1965 — 2026</span>
         </figcaption>
         <span className="hero-portrait__index" aria-hidden="true">
           01 / 02
