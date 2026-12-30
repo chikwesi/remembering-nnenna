@@ -4,9 +4,7 @@ export function Hero() {
   return (
     <section className="hero-panel" data-reveal aria-labelledby="memorial-title">
       <div className="hero-panel__copy">
-        <p className="overline">
-          <span /> A life, in memories
-        </p>
+        <p className="overline">A life, in memories</p>
         <p className="hero-panel__intro">In loving memory of</p>
         <h1 id="memorial-title">
           Nnenna

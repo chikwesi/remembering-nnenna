@@ -33,9 +33,7 @@ export function ServiceDetails() {
       </div>
       <div className="programme-section__heading">
         <div>
-          <p className="overline">
-            <span /> Funeral programme
-          </p>
+          <p className="overline">Funeral programme</p>
           <h2>
             When we gather
             <br />

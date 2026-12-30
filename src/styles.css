@@ -170,15 +170,6 @@ textarea:focus-visible {
   gap: 10px;
   color: #c5bda9;
 }
-.overline > span,
-.overline:before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  background: var(--gold);
-  border-radius: 50%;
-  box-shadow: 0 0 10px 3px rgba(232, 201, 78, 0.45);
-}
 .hero-panel__intro {
   margin: 38px 0 4px;
   color: var(--muted);

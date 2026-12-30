@@ -174,7 +174,7 @@ export function useHomeMotion(isHome) {
             force3D: true,
           });
           intro.fromTo(
-            '.hero-portrait__image',
+            '.hero-portrait__image, .hero-portrait figcaption, .hero-portrait__index',
             { opacity: 0, x: 100, y: 25, rotation: 5, rotationY: -14, scale: 0.94 },
             {
               opacity: 1,
@@ -184,7 +184,7 @@ export function useHomeMotion(isHome) {
               rotationY: 0,
               scale: 1,
               duration: 1.8,
-              ease: 'power2.out',
+              ease: 'power3.out',
               force3D: true,
             },
             0.2,
